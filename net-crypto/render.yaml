@@ -4,7 +4,7 @@ services:
   - type: web
     name: net-crypto
     runtime: docker
-    plan: starter            # a paid instance stays awake; the free plan sleeps and stops the watcher
+    plan: free            # a paid instance stays awake; the free plan sleeps and stops the watcher
     dockerCommand: node dist/bin/all.js
     dockerContext: ./net-crypto
     dockerfilePath: ./net-crypto/Dockerfile
