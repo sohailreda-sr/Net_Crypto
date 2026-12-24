@@ -6,6 +6,8 @@ services:
     runtime: docker
     plan: starter            # a paid instance stays awake; the free plan sleeps and stops the watcher
     dockerCommand: node dist/bin/all.js
+    dockerContext: ./net-crypto
+    dockerfilePath: ./net-crypto/Dockerfile
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
@@ -31,3 +33,4 @@ databases:
   - name: net-crypto-db
     databaseName: netcrypto
     user: netcrypto
+    plan: free
