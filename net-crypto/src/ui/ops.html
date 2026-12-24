@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Crypto — Operations</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(/fonts/inter-500.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/fonts/inter-600.woff2) format('woff2')}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url(/fonts/jbmono-400.woff2) format('woff2')}
+/* Same tokens as the merchant dashboard */
+:root{color-scheme:dark;--bg:#0a0c10;--bg-sunken:#07080b;--surface:#0f1217;--surface-2:#141820;--surface-3:#1a1f29;--border:#1d222c;--border-2:#272d39;--border-3:#343b49;
+  --text:#e7e9ee;--text-2:#a3aab7;--text-3:#6e7685;--text-4:#4c5361;--accent:#d6a83e;--accent-hover:#e3b650;--accent-fg:#16110a;--accent-line:rgba(214,168,62,.35);
+  --teal:#4fb3bf;--pos:#3ecf8e;--neg:#ef6170;--warn:#e5a13a;--violet:#a68bfa;--orange:#ee8a4c;--info:#6aa7ff;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;font:400 13px/1.5 Inter,system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}a{color:var(--teal);text-decoration:none}
+header{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:3}
+header b{font-weight:600;font-size:15px;letter-spacing:-.01em;background:none;-webkit-text-fill-color:currentColor;color:var(--text)}
+.tag{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);border:1px solid var(--border-2);padding:2px 8px;border-radius:6px}
+main{max-width:1440px;margin:0 auto;padding:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card .k{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.card .v{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.card .s{color:var(--text-3);font-size:12px;margin-top:2px}
+.card.alert{border-color:rgba(166,139,250,.4)} .card.alert .v{color:var(--violet)}
+nav{display:flex;gap:20px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+nav button{height:36px;padding:0;border:0;background:none;color:var(--text-3);font-weight:500;cursor:pointer;position:relative}
+nav button:hover{color:var(--text)} nav button.on{color:var(--text)}
+nav button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);border-radius:2px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th{height:36px;padding:0 14px;text-align:left;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);white-space:nowrap}
+td{height:40px;padding:6px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0} tbody tr:hover td,tr:hover td{background:var(--surface-2)}
+.mono{font:12px var(--mono);word-break:break-all}.gold{color:var(--text)}.muted{color:var(--text-3)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--surface-3);color:var(--text-2);text-transform:capitalize}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-success,.s-active,.s-done,.s-delivered{color:var(--pos);background:rgba(62,207,142,.09)}.s-below_minimum,.s-pending{color:var(--warn);background:rgba(229,161,58,.1)}
+.s-blocked{color:var(--violet);background:rgba(166,139,250,.1)}.s-unidentified{color:var(--orange);background:rgba(238,138,76,.1)}.s-error{color:var(--orange);background:rgba(238,138,76,.1)}.s-failed,.s-suspended{color:var(--neg);background:rgba(239,97,112,.1)}
+.s-skipped,.s-created,.s-activating,.s-energy_pending,.s-sweeping,.s-reclaiming{color:var(--info);background:rgba(106,167,255,.1)}
+.btn{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--border-2);background:var(--surface);font-weight:500;font-size:12px;cursor:pointer}
+.btn:hover{background:var(--surface-2);border-color:var(--border-3)}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.btn.gold:hover{background:var(--accent-hover)}
+.btn.danger{color:var(--neg)}
+input,select{height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--border-2);background:var(--bg-sunken);color:var(--text)}
+input:focus,select:focus{outline:none;border-color:var(--accent-line)}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+#login{max-width:380px;margin:14vh auto;background:var(--surface);border:1px solid var(--border-2);border-radius:12px;padding:24px}
+#login input{width:100%;margin:6px 0}
+#login h3{font-family:inherit!important;letter-spacing:0!important;font-size:16px;font-weight:600}
+.err{color:var(--neg);font-size:12px}[hidden]{display:none!important}
+.out{background:var(--bg-sunken);border:1px solid var(--border-2);border-radius:8px;padding:12px 14px;font:12.5px/1.7 var(--mono);margin:12px 0 0}
+.out .gold{color:var(--accent)}
+p.muted{margin:0 0 12px}
+</style>
+</head>
+<body>
+<header><svg width="22" height="22" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#16130c" stroke="#d6a83e" stroke-opacity=".55"/><path d="M8 16.5v-9l8 9v-9" fill="none" stroke="#d6a83e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Net Crypto</b><span class="tag">Operations</span><span style="flex:1"></span><span class="muted" id="who"></span></header>
+
+<div id="login" hidden>
+  <h3 style="margin:0 0 8px;font-family:Orbitron;letter-spacing:.08em">Operations sign-in</h3>
+  <input id="actor" placeholder="Your name (goes in the audit log)">
+  <input id="token" type="password" placeholder="Ops admin token">
+  <button class="btn gold" id="go" style="width:100%;margin-top:6px">Continue</button>
+  <p class="err" id="lerr"></p>
+</div>
+
+<main id="app" hidden>
+  <div class="cards" id="cards"></div>
+  <nav id="tabs">
+    <button data-t="compliance" class="on">Compliance holds</button>
+    <button data-t="unidentified">Unidentified</button>
+    <button data-t="merchants">Merchants</button>
+    <button data-t="transactions">All transactions</button>
+    <button data-t="claims">TxID claims</button>
+    <button data-t="conflicts">Wallet conflicts</button>
+    <button data-t="callbacks">Callbacks</button>
+  </nav>
+  <div id="view"></div>
+</main>
+
+<script>
+'use strict';
+const S = { token: sessionStorage.getItem('nc_ops_token') || '', actor: sessionStorage.getItem('nc_ops_actor') || '', tab: 'compliance' };
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pill = (s) => `<span class="pill s-${esc(s)}">${esc(String(s).replace(/_/g, ' '))}</span>`;
+const dt = (s) => (s ? new Date(s).toLocaleString() : '');
+const n2 = (v) => (v === null || v === undefined || v === '' ? '' : Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const scan = (h) => `<a href="https://tronscan.org/#/transaction/${encodeURIComponent(h)}" target="_blank" rel="noopener">${esc(String(h).slice(0, 10))}…</a>`;
+
+async function api(path, opts = {}) {
+  const r = await fetch('/ops/api' + path, { method: opts.method || 'GET', headers: { authorization: 'Bearer ' + S.token, ...(opts.body ? { 'content-type': 'application/json' } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  if (r.status === 401) { logout(); throw new Error('unauthorized'); }
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+}
+function logout() { sessionStorage.removeItem('nc_ops_token'); S.token = ''; show(); }
+function show() { const a = !!S.token; $('#login').hidden = a; $('#app').hidden = !a; $('#who').textContent = a ? S.actor : ''; if (a) { cards(); render(); } }
+$('#go').onclick = async () => {
+  S.token = $('#token').value.trim(); S.actor = $('#actor').value.trim();
+  if (!S.actor) { $('#lerr').textContent = 'Enter your name.'; return; }
+  try { await api('/overview'); sessionStorage.setItem('nc_ops_token', S.token); sessionStorage.setItem('nc_ops_actor', S.actor); show(); } catch { $('#lerr').textContent = 'Invalid token.'; S.token = ''; }
+};
+$('#tabs').onclick = (e) => { const t = e.target.dataset.t; if (!t) return; S.tab = t; document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); render(); };
+
+async function cards() {
+  const o = await api('/overview');
+  const c = (k, v, s, alert) => `<div class="card ${alert ? 'alert' : ''}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`;
+  const age = o.watcher_last_run ? Math.round((Date.now() - new Date(o.watcher_last_run)) / 1000) : null;
+  $('#cards').innerHTML = c('Merchants', o.merchants.active, `${o.merchants.n} total`) + c('Compliance holds', o.compliance_holds, 'need review', o.compliance_holds > 0) +
+    c('Unidentified', o.unidentified.count, n2(o.unidentified.amount) + ' USDT', o.unidentified.count > 0) + c('Month volume', n2(o.month_volume), 'USDT credited') +
+    c('Callbacks', o.callbacks.pending + ' pending', o.callbacks.failed + ' failed', o.callbacks.failed > 0) +
+    c('Watcher', age === null ? 'never' : age + 's ago', o.watched_addresses + ' wallets watched', age === null || age > 120) +
+    c('Wallet conflicts', o.wallet_conflicts_7d, 'last 7 days', o.wallet_conflicts_7d > 0);
+}
+
+const txTable = (data, actions) => data.length ? `<table><tr><th>Received</th><th>Merchant</th><th>User</th><th>Amount</th><th>Status</th><th>Reason</th><th>Tx</th><th>From</th>${actions ? '<th></th>' : ''}</tr>
+  ${data.map((t) => `<tr><td>${dt(t.received_at)}</td><td class="mono gold">${esc(t.merchant_id)}</td><td class="mono">${t.user_id ? esc(t.user_id) : t.claimed_by ? `<span class="muted">claimed by</span> ${esc(t.claimed_by)}` : '—'}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${n2(t.amount)}</td><td>${pill(t.status)}</td><td class="muted">${esc((t.reason || t.note || '').replace(/_/g, ' '))}</td><td class="mono">${scan(t.tx_hash)}</td><td class="mono">${esc(t.from_address)}</td>
+  ${actions ? `<td>${['blocked', 'below_minimum'].includes(t.status) ? `<button class="btn gold" data-rel="${esc(t.transaction_id)}">Release</button>` : ''}${t.status === 'unidentified' ? `<button class="btn gold" data-assign="${esc(t.transaction_id)}" data-claimed="${esc(t.claimed_by || '')}">Assign</button>` : ''}</td>` : ''}</tr>`).join('')}</table>` : '<p class="muted">Nothing here.</p>';
+
+async function render() {
+  const v = $('#view'); v.onclick = null;
+  try {
+    if (S.tab === 'compliance') {
+      const { data } = await api('/transactions?compliance=true');
+      v.innerHTML = `<p class="muted">Payments blocked by AML screening. Merchants can't release these; only operations can, after review.</p>` + txTable(data, true);
+    } else if (S.tab === 'transactions') {
+      v.innerHTML = `<div class="bar"><select id="st"><option value="">All</option><option>success</option><option>pending</option><option>unidentified</option><option>below_minimum</option><option>blocked</option><option>failed</option></select><input id="mid" placeholder="Merchant ID"><input id="q" placeholder="tx hash / user / address" style="flex:1"><button class="btn" id="f">Search</button></div><div id="tl"></div>`;
+      const load = async () => { const p = new URLSearchParams(); if ($('#st').value) p.set('status', $('#st').value); if ($('#mid').value.trim()) p.set('merchant_id', $('#mid').value.trim()); if ($('#q').value.trim()) p.set('q', $('#q').value.trim());
+        $('#tl').innerHTML = txTable((await api('/transactions?' + p)).data, true); };
+      $('#f').onclick = load; await load();
+    } else if (S.tab === 'merchants') {
+      const { data } = await api('/merchants');
+      v.innerHTML = `<div class="card" style="margin-bottom:14px"><b>New merchant</b><div class="bar" style="margin:10px 0 0"><input id="mn" placeholder="Merchant name"><input id="me" placeholder="Owner email" type="email"><input id="mo" placeholder="Owner name (optional)"><button class="btn gold" id="mc">Create</button></div><div id="mout"></div></div>
+        <table><tr><th>Merchant ID</th><th>Name</th><th>Owner</th><th>Status</th><th>Receiving wallet</th><th>Crediting</th><th>Callback</th><th>Month volume</th><th></th></tr>
+        ${data.map((m) => `<tr><td class="mono gold">${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.owner_email)}</td><td>${pill(m.status)}</td><td class="mono">${esc(m.receiving_address || '—')}${m.receiving_address_pending ? `<div class="muted">→ ${esc(m.receiving_address_pending)}</div>` : ''}</td><td class="muted">${m.auto_credit ? 'Automatic' : 'After TxID'}</td><td>${m.has_webhook ? '✓' : '—'}</td><td style="font-variant-numeric:tabular-nums">${n2(m.month_volume)}</td>
+          <td><button class="btn ${m.status === 'active' ? 'danger' : ''}" data-ms="${esc(m.id)}" data-to="${m.status === 'active' ? 'suspended' : 'active'}">${m.status === 'active' ? 'Suspend' : 'Activate'}</button></td></tr>`).join('')}</table>`;
+      $('#mc').onclick = async () => {
+        try { const r = await api('/merchants', { method: 'POST', body: { name: $('#mn').value.trim(), owner_email: $('#me').value.trim(), owner_name: $('#mo').value.trim() || undefined, actor: S.actor } });
+          $('#mout').innerHTML = `<div class="out">merchant_id: <span class="gold">${esc(r.merchant_id)}</span><br>login: ${esc(r.email)}<br>temporary password: <span class="gold">${esc(r.temporary_password)}</span><br><span class="muted">Shown once. Send it securely; the owner should change it and turn on 2FA.</span></div>`; cards();
+        } catch (e) { alert(e.message); }
+      };
+    } else if (S.tab === 'unidentified') {
+      const { data } = await api('/transactions?status=unidentified');
+      v.innerHTML = `<p class="muted">Payments from wallets that weren't registered to a user before paying. Check with the merchant/user, then assign.</p>` + txTable(data, true);
+    } else if (S.tab === 'claims') {
+      const { data } = await api('/claims');
+      v.innerHTML = `<table><tr><th>Time</th><th>Merchant</th><th>User</th><th>Tx</th><th>Result</th><th>Reason</th></tr>
+        ${data.map((c) => `<tr><td>${dt(c.created_at)}</td><td class="mono gold">${esc(c.merchant_id)}</td><td class="mono">${esc(c.user_id)}</td><td class="mono">${scan(c.tx_hash)}</td><td>${pill({ processed: 'success', under_review: 'pending', rejected: 'failed', not_confirmed: 'skipped' }[c.result]).replace(/>[a-z ]+</, '>' + esc(c.result.replace('_', ' ')) + '<')}</td><td class="muted">${esc((c.reason || '').replace(/_/g, ' '))}</td></tr>`).join('')}</table>`;
+    } else if (S.tab === 'conflicts') {
+      const { data } = await api('/wallet-conflicts');
+      v.innerHTML = `<p class="muted">Users who tried to register a wallet that already belongs to someone else. Repeated attempts are a fraud signal.</p>` + (data.length ? `<table><tr><th>Time</th><th>Merchant</th><th>Tried by</th><th>Wallet</th><th>Owner</th></tr>
+        ${data.map((c) => `<tr><td>${dt(c.created_at)}</td><td class="mono gold">${esc(c.merchant_id)}</td><td class="mono">${esc(c.user_id)}</td><td class="mono">${esc(c.address)}</td><td class="mono">${esc(c.owner_user)}</td></tr>`).join('')}</table>` : '<p class="muted">None.</p>');
+    } else if (S.tab === 'callbacks') {
+      const { data } = await api('/callbacks');
+      v.innerHTML = `<table><tr><th>Event</th><th>Merchant</th><th>Transaction</th><th>Status</th><th>Tries</th><th>HTTP</th><th>Error</th><th>Created</th><th></th></tr>
+        ${data.map((w) => `<tr><td class="mono">${esc(w.id)}</td><td class="mono gold">${esc(w.merchant_id)}</td><td class="mono">${esc(w.transaction_id || '')}</td><td>${pill(w.status)}</td><td>${w.attempts}</td><td>${esc(w.last_status_code ?? '')}</td><td class="muted">${esc(w.last_error || '')}</td><td>${dt(w.created_at)}</td>
+          <td>${w.status === 'failed' ? `<button class="btn gold" data-retry="${esc(w.id)}">Retry</button>` : ''}</td></tr>`).join('')}</table>`;
+    }
+    v.onclick = async (e) => {
+      const rel = e.target.dataset.rel, retry = e.target.dataset.retry, ms = e.target.dataset.ms, asg = e.target.dataset.assign;
+      try {
+        if (asg) { const user_id = prompt('Assign to user ID:', e.target.dataset.claimed || ''); if (!user_id) return; const reason = prompt('Reason (audit log):'); if (!reason) return;
+          await api(`/transactions/${asg}/assign`, { method: 'POST', body: { user_id, reason, actor: S.actor, link_wallet: confirm('Also register the sending wallet to this user?') } }); }
+        else if (rel) { const reason = prompt('Release reason (audit log):'); if (!reason) return; await api(`/transactions/${rel}/release`, { method: 'POST', body: { reason, actor: S.actor } }); }
+        else if (retry) await api(`/callbacks/${retry}/retry`, { method: 'POST', body: { actor: S.actor } });
+        else if (ms) { const reason = prompt(`Reason to set ${ms} ${e.target.dataset.to}:`); if (!reason) return; await api(`/merchants/${ms}/status`, { method: 'POST', body: { status: e.target.dataset.to, reason, actor: S.actor } }); }
+        else return;
+        cards(); render();
+      } catch (err) { alert(err.message); }
+    };
+  } catch (err) { v.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+}
+show();
+setInterval(() => { if (S.token) cards().catch(() => {}); }, 30000);
+</script>
+</body>
+</html>

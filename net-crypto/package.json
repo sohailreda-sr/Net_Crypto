@@ -1,0 +1,42 @@
+{
+  "name": "net-crypto",
+  "version": "1.0.0",
+  "description": "Net Crypto — USDT (TRC20) payment gateway and merchant dashboard",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "migrate": "node dist/bin/migrate.js",
+    "api": "node dist/bin/api.js",
+    "watcher": "node dist/bin/watcher.js",
+    "dispatcher": "node dist/bin/dispatcher.js",
+    "merchant:create": "node dist/bin/merchant-create.js",
+    "all": "node dist/bin/all.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@scure/base": "^2.5.1",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

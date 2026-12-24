@@ -1,0 +1,33 @@
+# Render Blueprint — Net Crypto POC on the TRON Nile TESTNET.
+# Render → New → Blueprint → pick this repo. Fill the values marked "sync: false" when asked.
+services:
+  - type: web
+    name: net-crypto
+    runtime: docker
+    plan: starter            # a paid instance stays awake; the free plan sleeps and stops the watcher
+    dockerCommand: node dist/bin/all.js
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: net-crypto-db
+          property: connectionString
+      - key: ADMIN_TOKEN            # ops console token (/ops) — copy it from Render after deploy
+        generateValue: true
+      - key: TRON_FULL_HOST         # Nile testnet. For mainnet: https://api.trongrid.io
+        value: https://nile.trongrid.io
+      - key: USDT_CONTRACT          # Nile test USDT — confirm on nile.tronscan.org before testing
+        value: TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf
+      - key: TRONGRID_API_KEY       # free key from trongrid.io
+        sync: false
+      - key: EXCHANGE_ADDRESSES
+        value: ""
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: LOG_LEVEL
+        value: info
+
+databases:
+  - name: net-crypto-db
+    databaseName: netcrypto
+    user: netcrypto

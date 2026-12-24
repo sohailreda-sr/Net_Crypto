@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Crypto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%2316130c' stroke='%23d6a83e'/%3E%3Cpath d='M8 16.5v-9l8 9v-9' fill='none' stroke='%23d6a83e' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(/fonts/inter-500.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/fonts/inter-600.woff2) format('woff2')}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url(/fonts/jbmono-400.woff2) format('woff2')}
+@font-face{font-family:"JetBrains Mono";font-weight:500;font-display:swap;src:url(/fonts/jbmono-500.woff2) format('woff2')}
+
+/* =========================================================================
+   Net Crypto design system
+   - One neutral dark scale, one accent (gold) used sparingly, semantic data colors
+   - 4px spacing grid · radius 6/8/10 · type 11/12/13/14/16/20/24 · tabular numbers
+   ========================================================================= */
+:root{
+  color-scheme:dark;
+  /* neutrals */
+  --bg:#0a0c10; --bg-sunken:#07080b; --surface:#0f1217; --surface-2:#141820; --surface-3:#1a1f29;
+  --border:#1d222c; --border-2:#272d39; --border-3:#343b49;
+  --text:#e7e9ee; --text-2:#a3aab7; --text-3:#6e7685; --text-4:#4c5361;
+  /* accent */
+  --accent:#d6a83e; --accent-hover:#e3b650; --accent-fg:#16110a; --accent-weak:rgba(214,168,62,.12); --accent-line:rgba(214,168,62,.35);
+  /* data / semantic */
+  --teal:#4fb3bf; --pos:#3ecf8e; --neg:#ef6170; --warn:#e5a13a; --violet:#a68bfa; --orange:#ee8a4c; --info:#6aa7ff;
+  /* scale */
+  --r-sm:6px; --r:8px; --r-lg:10px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
+  --fs-xs:11px; --fs-sm:12px; --fs:13px; --fs-md:14px; --fs-lg:16px; --fs-xl:20px; --fs-2xl:24px;
+  --row:40px; --row-compact:32px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:400 var(--fs)/1.5 var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--teal);text-decoration:none} a:hover{text-decoration:underline;text-underline-offset:2px}
+::selection{background:var(--accent-weak)}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.t2{color:var(--text-2)} .t3{color:var(--text-3)} .t4{color:var(--text-4)}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .acc{color:var(--accent)}
+.label{font-size:var(--fs-xs);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.row{display:flex;align-items:center;gap:var(--s2)}
+.col{display:flex;flex-direction:column;gap:var(--s2)}
+.grow{flex:1;min-width:0}
+.wrap{flex-wrap:wrap}
+.hide{display:none!important}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+svg.i.sm{width:14px;height:14px}
+
+/* ---------- shell ---------- */
+.ticker{height:32px;display:flex;align-items:center;gap:var(--s5);padding:0 var(--s5);background:var(--bg-sunken);border-bottom:1px solid var(--border);font-size:var(--fs-sm);color:var(--text-3);white-space:nowrap;overflow:hidden}
+.ticker b{color:var(--text);font-weight:500;margin-left:6px}
+.ticker .sep{width:1px;height:12px;background:var(--border-2)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--pos);display:inline-block;margin-right:6px}
+.shell{display:grid;grid-template-columns:232px 1fr;height:calc(100vh - 32px)}
+.shell.collapsed{grid-template-columns:60px 1fr}
+.side{border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 var(--s4);border-bottom:1px solid var(--border)}
+.brand .name{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.brand .name span{color:var(--text-3);font-weight:500}
+.nav{padding:var(--s3) var(--s2);overflow:auto;flex:1}
+.nav .grp{padding:var(--s4) var(--s3) var(--s1)}
+.nav .grp:first-child{padding-top:var(--s1)}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 var(--s3);border-radius:var(--r);color:var(--text-2);font-weight:500;text-decoration:none;position:relative}
+.nav a:hover{background:var(--surface-2);color:var(--text)}
+.nav a.on{background:var(--surface-3);color:var(--text)}
+.nav a.on::before{content:"";position:absolute;left:-8px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--accent)}
+.nav a .cnt{margin-left:auto;font-size:var(--fs-xs);color:var(--text-3);background:var(--surface-3);border:1px solid var(--border-2);padding:0 6px;border-radius:999px;line-height:18px}
+.side-foot{padding:var(--s3);border-top:1px solid var(--border)}
+.acct{display:flex;align-items:center;gap:10px;padding:var(--s2);border-radius:var(--r)}
+.collapsed .brand .name,.collapsed .nav .grp,.collapsed .nav a span,.collapsed .nav a .cnt,.collapsed .acct .grow{display:none}
+.collapsed .nav a{justify-content:center;padding:0}
+.collapsed .brand{justify-content:center;padding:0}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{height:56px;display:flex;align-items:center;gap:var(--s3);padding:0 var(--s6);border-bottom:1px solid var(--border);background:var(--bg);flex:none}
+.search{position:relative;width:min(420px,40vw)}
+.search svg{position:absolute;left:10px;top:9px;color:var(--text-3);pointer-events:none}
+.search input{padding-left:32px;padding-right:32px;height:34px;background:var(--surface)}
+.search .kbd{position:absolute;right:8px;top:8px}
+.kbd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:4px;font:500 10.5px var(--mono);color:var(--text-3);background:var(--surface-2)}
+.content{flex:1;overflow:auto;padding:var(--s6)}
+.page{max-width:1440px;margin:0 auto}
+.ph{display:flex;align-items:flex-end;gap:var(--s3);margin-bottom:var(--s5)}
+.ph h1{margin:0;font-size:var(--fs-xl);font-weight:600;letter-spacing:-.015em}
+.ph p{margin:2px 0 0;color:var(--text-3)}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);border:1px solid var(--border-2);font-size:var(--fs-sm);font-weight:600;color:var(--text-2)}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--r);border:1px solid var(--border-2);background:var(--surface);color:var(--text);font-weight:500;font-size:var(--fs);cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--surface-2);border-color:var(--border-3)}
+.btn:focus-visible,.input:focus,.seg button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent-line)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-2)} .btn.ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn.danger{color:var(--neg)} .btn.danger:hover{border-color:rgba(239,97,112,.45);background:rgba(239,97,112,.08)}
+.btn.sm{height:26px;padding:0 8px;font-size:var(--fs-sm);border-radius:var(--r-sm)}
+.btn.icon{width:32px;padding:0} .btn.icon.sm{width:26px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.input,select.input{width:100%;height:34px;padding:0 10px;border-radius:var(--r);border:1px solid var(--border-2);background:var(--bg-sunken);color:var(--text);font-size:var(--fs-md);transition:border-color .12s}
+.input:hover{border-color:var(--border-3)} .input:focus{border-color:var(--accent-line)}
+.input.mono{font-family:var(--mono);font-size:12.5px}
+.input::placeholder{color:var(--text-4)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--s4)}
+.field>label{font-size:var(--fs-sm);font-weight:500;color:var(--text-2)}
+.help{font-size:var(--fs-sm);color:var(--text-3)}
+.seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--border-2);border-radius:var(--r);background:var(--bg-sunken)}
+.seg button{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text-3);font-size:var(--fs-sm);font-weight:500;cursor:pointer}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--surface-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--border-2)}
+.tabs{display:flex;gap:var(--s5);border-bottom:1px solid var(--border)}
+.tabs button{height:36px;padding:0;border:0;background:none;color:var(--text-3);font-weight:500;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:6px}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{color:var(--text)}
+.tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);border-radius:2px}
+.tabs .cnt{font-size:var(--fs-xs);color:var(--text-3)}
+.switch{position:relative;width:30px;height:18px;flex:none}
+.switch input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--surface-3);border:1px solid var(--border-3);transition:.15s;pointer-events:none}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--text-3);transition:.15s}
+.switch input:checked+span{background:var(--accent-weak);border-color:var(--accent-line)}
+.switch input:checked+span::after{left:14px;background:var(--accent)}
+.check{display:flex;align-items:center;gap:10px;cursor:pointer}
+.check input{accent-color:var(--accent);width:14px;height:14px;margin:0}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);min-width:0}
+.card-h{display:flex;align-items:center;gap:var(--s2);height:48px;padding:0 var(--s4);border-bottom:1px solid var(--border)}
+.card-h h2{margin:0;font-size:var(--fs);font-weight:600}
+.card-h .sub{color:var(--text-3);font-size:var(--fs-sm)}
+.card-b{padding:var(--s4)}
+.card.flush .card-b{padding:0}
+.grid{display:grid;gap:var(--s3)}
+.stats{display:grid;gap:var(--s3);grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.stat{padding:var(--s4);display:flex;flex-direction:column;gap:6px;position:relative}
+.stat .v{font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .v small{font-size:var(--fs-sm);font-weight:500;color:var(--text-3);margin-left:4px;letter-spacing:0}
+.stat .foot{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-sm);color:var(--text-3)}
+.stat svg.spark{position:absolute;right:var(--s4);top:var(--s4);width:84px;height:28px}
+.delta{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;font-size:var(--fs-xs);font-weight:600;font-variant-numeric:tabular-nums}
+.delta.up{color:var(--pos);background:rgba(62,207,142,.1)} .delta.down{color:var(--neg);background:rgba(239,97,112,.1)} .delta.flat{color:var(--text-3);background:var(--surface-3)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--s3);align-items:start;margin-top:var(--s3)}
+.layout .colw{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+@media (max-width:1200px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)!important}}
+@media (max-width:760px){.shell{grid-template-columns:1fr}.side{display:none}.stats{grid-template-columns:1fr!important}.content{padding:var(--s4)}.ticker{display:none}.shell{height:100vh}}
+
+/* ---------- badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;font-size:var(--fs-sm);font-weight:500;white-space:nowrap;background:var(--surface-3);color:var(--text-2)}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.b-success,.b-settled,.b-delivered,.b-active{color:var(--pos);background:rgba(62,207,142,.09)}
+.b-below_minimum{color:var(--warn);background:rgba(229,161,58,.1)}
+.b-pending{color:var(--info);background:rgba(106,167,255,.1)}
+.b-unidentified{color:var(--orange);background:rgba(238,138,76,.1)}
+.b-blocked{color:var(--violet);background:rgba(166,139,250,.1)}
+.b-error{color:var(--orange);background:rgba(238,138,76,.1)}
+.b-failed,.b-revoked{color:var(--neg);background:rgba(239,97,112,.1)}
+.b-processing{color:var(--info);background:rgba(106,167,255,.1)}
+.b-skipped{color:var(--text-3)}
+
+/* ---------- table ---------- */
+.tbl-wrap{overflow:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs)}
+.tbl th{position:sticky;top:0;background:var(--surface);z-index:1;height:36px;padding:0 var(--s4);text-align:left;font-size:var(--fs-xs);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{height:var(--row);padding:0 var(--s4);border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl.compact td{height:var(--row-compact)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background .08s}
+.tbl tbody tr:hover td{background:var(--surface-2)}
+.tbl tr.click{cursor:pointer}
+.tbl .r{text-align:right}
+.tbl .amt{font-variant-numeric:tabular-nums;font-weight:500}
+.tbl .unit{color:var(--text-3);font-size:var(--fs-sm);margin-left:4px}
+.empty{padding:48px var(--s4);text-align:center;color:var(--text-3)}
+.empty b{display:block;color:var(--text-2);font-weight:500;margin-bottom:4px}
+.tfoot{display:flex;align-items:center;gap:var(--s3);padding:0 var(--s4);height:48px;border-top:1px solid var(--border);color:var(--text-3);font-size:var(--fs-sm)}
+.pager{display:flex;align-items:center;gap:4px}
+.pager button{min-width:28px;height:28px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--text-2);cursor:pointer;font-size:var(--fs-sm)}
+.pager button:hover{background:var(--surface-2)} .pager button.on{border-color:var(--border-2);background:var(--surface-3);color:var(--text)}
+.pager button:disabled{opacity:.35;pointer-events:none}
+.copyable{cursor:pointer;border-radius:4px} .copyable:hover{color:var(--text);background:var(--surface-3)}
+
+/* ---------- misc components ---------- */
+.kv{display:grid;grid-template-columns:132px 1fr;gap:10px var(--s4);margin:0;font-size:var(--fs)}
+.kv dt{color:var(--text-3)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.split{display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--surface-3);gap:2px}
+.split>div{height:100%}
+.meter{height:4px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.meter>div{height:100%;background:var(--accent);border-radius:999px}
+.list-row{display:flex;align-items:center;gap:var(--s3);padding:10px var(--s4);border-bottom:1px solid var(--border)}
+.list-row:last-child{border-bottom:0}
+.alert{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) var(--s4);border-radius:var(--r);border:1px solid var(--border-2);background:var(--surface);font-size:var(--fs)}
+.alert.warn{border-color:rgba(229,161,58,.35);background:rgba(229,161,58,.06)}
+.alert.warn svg{color:var(--warn)}
+.code{margin:0;padding:var(--s3) var(--s4);background:var(--bg-sunken);border:1px solid var(--border);border-radius:var(--r);font:12px/1.65 var(--mono);color:var(--text-2);overflow:auto;white-space:pre}
+.code .k{color:var(--accent)} .code .s{color:var(--teal)} .code .c{color:var(--text-4)}
+.addr{font:500 15px var(--mono);color:var(--text);word-break:break-all}
+.steps .s{display:flex;align-items:center;gap:var(--s3);height:40px;padding:0 var(--s4);border-bottom:1px solid var(--border);color:var(--text-2)}
+.steps .s:last-child{border-bottom:0}
+.steps .s .c{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border-3);display:grid;place-items:center;flex:none}
+.steps .s.done{color:var(--text-3)} .steps .s.done .c{border-color:var(--pos);background:var(--pos);color:var(--bg)}
+.limits{display:grid;grid-template-columns:120px repeat(4,minmax(0,1fr));gap:var(--s2) var(--s3);align-items:center}
+.limits .h{font-size:var(--fs-xs);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.limits .grp{grid-column:span 2;font-size:var(--fs-sm);font-weight:600;color:var(--text-2);padding-bottom:6px;border-bottom:1px solid var(--border)}
+.dd{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:200px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--r-lg);padding:4px;z-index:30;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.menu button,.menu a{display:flex;width:100%;align-items:center;gap:8px;height:32px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--text-2);cursor:pointer;font-size:var(--fs);text-decoration:none}
+.menu button:hover,.menu a:hover{background:var(--surface-3);color:var(--text)}
+.menu .sep{height:1px;background:var(--border-2);margin:4px}
+.menu .hd{padding:8px 10px 6px;font-size:var(--fs-sm);color:var(--text-3)}
+
+/* ---------- overlays ---------- */
+.scrim{position:fixed;inset:0;background:rgba(3,4,6,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .15s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface);border-left:1px solid var(--border-2);z-index:41;transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet-h{height:56px;display:flex;align-items:center;gap:var(--s2);padding:0 var(--s5);border-bottom:1px solid var(--border);flex:none}
+.sheet-h h2{margin:0;font-size:var(--fs-lg);font-weight:600}
+.sheet-b{padding:var(--s5);overflow:auto;flex:1}
+.sheet-f{padding:var(--s3) var(--s5);border-top:1px solid var(--border);display:flex;gap:var(--s2);justify-content:flex-end;flex:none}
+.dialog{position:fixed;left:50%;top:50%;width:min(440px,calc(100% - 32px));transform:translate(-50%,-48%);opacity:0;pointer-events:none;z-index:42;background:var(--surface);border:1px solid var(--border-2);border-radius:12px;transition:.15s;box-shadow:0 24px 64px rgba(0,0,0,.55)}
+.dialog.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.dialog .dh{padding:var(--s5) var(--s5) 0}
+.dialog .dh h2{margin:0 0 4px;font-size:var(--fs-lg);font-weight:600}
+.dialog .dh p{margin:0;color:var(--text-3)}
+.dialog .db{padding:var(--s4) var(--s5)}
+.dialog .df{padding:0 var(--s5) var(--s5);display:flex;justify-content:flex-end;gap:var(--s2)}
+.toasts{position:fixed;right:var(--s5);bottom:var(--s5);z-index:50;display:flex;flex-direction:column;gap:var(--s2)}
+.toast{display:flex;align-items:center;gap:10px;min-width:260px;padding:10px 14px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--border-2);box-shadow:0 12px 32px rgba(0,0,0,.4);font-size:var(--fs);animation:tin .18s ease}
+.toast svg{color:var(--pos)} .toast.err svg{color:var(--neg)}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+.wl{display:flex;align-items:center;gap:var(--s3);height:44px;padding:0 var(--s3);border:1px solid var(--border);border-radius:var(--r);background:var(--bg-sunken);margin-bottom:6px}
+.wl.off{opacity:.55}
+.wl .grip{color:var(--text-4)}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:var(--s6);background:radial-gradient(600px 300px at 50% 0,rgba(214,168,62,.06),transparent 70%),var(--bg)}
+.login .box{width:min(380px,100%)}
+.login .brand{border:0;justify-content:center;height:auto;margin-bottom:var(--s6)}
+.login .card{padding:var(--s6)}
+.err{color:var(--neg);font-size:var(--fs-sm);min-height:18px;margin-top:var(--s2)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- =================== LOGIN =================== -->
+<section class="login" id="login" hidden>
+  <div class="box">
+    <div class="brand" id="loginBrand"></div>
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:var(--fs-lg);font-weight:600">Sign in</h2>
+      <p class="t3" style="margin:0 0 var(--s5)">Merchant console</p>
+      <form id="loginForm" autocomplete="on">
+        <div class="field"><label for="le">Email</label><input id="le" class="input" name="email" type="email" required autocomplete="username"></div>
+        <div class="field"><label for="lp">Password</label><input id="lp" class="input" name="password" type="password" required autocomplete="current-password"></div>
+        <div class="field" id="totpField" hidden><label for="lt">Authentication code</label><input id="lt" class="input mono" name="totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+        <button class="btn primary" style="width:100%;height:36px" type="submit">Continue</button>
+        <div class="err" id="loginErr"></div>
+      </form>
+    </div>
+    <p class="t4" style="text-align:center;font-size:var(--fs-sm);margin-top:var(--s4)">USDT · TRC20 payments</p>
+  </div>
+</section>
+
+<!-- =================== APP =================== -->
+<div id="app" hidden>
+  <div class="ticker" id="ticker"></div>
+  <div class="shell" id="shell">
+    <aside class="side">
+      <div class="brand" id="brand"></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-foot"><div class="acct"><div class="avatar" id="mAvatar"></div><div class="grow"><div class="trunc" id="mName" style="font-weight:500"></div><div class="mono t3 copyable" id="mId" title="Copy merchant ID"></div></div></div></div>
+    </aside>
+    <div class="main">
+      <header class="top">
+        <button class="btn ghost icon" id="collapse" title="Toggle sidebar"></button>
+        <div class="search"><span id="searchIcon"></span><input class="input" id="globalSearch" placeholder="Search transaction ID, tx hash, user ID, address"><span class="kbd">/</span></div>
+        <div class="grow"></div>
+        <span class="badge b-success"><i></i>Live</span>
+        <div class="dd" id="userDD">
+          <button class="btn ghost" id="userBtn" style="padding:0 6px 0 4px"><span class="avatar" id="uAvatar"></span><span id="uIcon"></span></button>
+          <div class="menu" id="userMenu" hidden></div>
+        </div>
+      </header>
+      <div class="content"><div class="page" id="view"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet"></aside>
+<div class="dialog" id="dialog" role="dialog" aria-modal="true"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+'use strict';
+/* =========================================================================
+   Utilities
+   ========================================================================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (n, d = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const compact = (n) => { n = Number(n || 0); return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'K' : num(n); };
+const ago = (s) => { if (!s) return '—'; const m = Math.round((Date.now() - new Date(s)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
+const dt = (s) => (s ? new Date(s).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
+const short = (s, a = 6, b = 4) => (s && s.length > a + b + 1 ? `${s.slice(0, a)}…${s.slice(-b)}` : s || '');
+const scanTx = (h) => `https://tronscan.org/#/transaction/${encodeURIComponent(h)}`;
+const scanAddr = (a) => `https://tronscan.org/#/address/${encodeURIComponent(a)}`;
+
+const ICONS = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/>',
+  sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  webhook: '<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>',
+  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  panel: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+  chevDown: '<path d="m6 9 6 6 6-6"/>', chevUp: '<path d="m18 15-6-6-6 6"/>', chevL: '<path d="m15 18-6-6 6-6"/>', chevR: '<path d="m9 18 6-6-6-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>', copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  custom: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>', columns: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+  rows: '<path d="M3 6h18M3 12h18M3 18h18"/>', refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+};
+const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const LOGO = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#16130c" stroke="#d6a83e" stroke-opacity=".55"/><path d="M8 16.5v-9l8 9v-9" fill="none" stroke="#d6a83e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const BRAND = `${LOGO}<span class="name">Net Crypto <span>· Merchant</span></span>`;
+
+const STATUS = { success: 'Success', pending: 'Awaiting TxID', unidentified: 'Unidentified', below_minimum: 'Below minimum', blocked: 'Blocked', failed: 'Failed', delivered: 'Delivered', skipped: 'Skipped', active: 'Active', revoked: 'Revoked', queued: 'Queued' };
+const badge = (s) => `<span class="badge b-${esc(s)}"><i></i>${esc(STATUS[s] || s)}</span>`;
+const deltaBadge = (d, suffix = '%') => (d === null || d === undefined ? '' : `<span class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}">${d > 0 ? '+' : ''}${d}${suffix}</span>`);
+function reasonText(r) {
+  if (!r) return '';
+  const m = /^limit:(merchant|customer):(hour|day|month):(amount|count)$/.exec(r);
+  if (m) return `${m[1] === 'customer' ? 'Customer' : 'Account'} ${({ hour: 'hourly', day: 'daily', month: 'monthly' })[m[2]]} ${m[3] === 'amount' ? 'amount' : 'frequency'} limit`;
+  if (r.startsWith('minimum')) return `Under ${r.replace('minimum ', '')}`;
+  return ({ 'limit:per_transaction': 'Over max per transaction', merchant_suspended: 'Account suspended', sender_not_registered: 'Sender wallet not registered', awaiting_claim: 'Waiting for the user to paste the TxID' })[r] || (r.startsWith('aml:') ? 'Compliance review' : r);
+}
+
+/* =========================================================================
+   State, API, overlays
+   ========================================================================= */
+const S = { me: null, prefs: {}, options: null };
+async function api(path, opts = {}) {
+  const init = { method: opts.method || 'GET', headers: {}, credentials: 'same-origin' };
+  if (init.method !== 'GET') init.headers['x-netcrypto-csrf'] = '1';
+  if (opts.body !== undefined) { init.headers['content-type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
+  const r = await fetch('/dash/api' + path, init);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && !path.startsWith('/login')) { showLogin(); throw new Error('Signed out'); }
+  if (!r.ok) { const e = new Error(j.error || r.statusText); e.data = j; throw e; }
+  return j;
+}
+function toast(msg, err) {
+  const d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : '');
+  d.innerHTML = icon(err ? 'alert' : 'check') + `<span>${esc(msg)}</span>`; $('#toasts').append(d); setTimeout(() => d.remove(), 3800);
+}
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); } catch { toast('Copy failed', true); } }
+document.addEventListener('click', (e) => { const c = e.target.closest('[data-copy]'); if (c) { e.preventDefault(); e.stopPropagation(); copy(c.dataset.copy); } });
+
+function closeOverlays() { $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); $('#dialog').classList.remove('on'); }
+$('#scrim').onclick = closeOverlays;
+function openSheet(title, body, foot = '') {
+  $('#sheet').innerHTML = `<div class="sheet-h"><h2>${title}</h2><div class="grow"></div><button class="btn ghost icon sm" data-close>${icon('x')}</button></div><div class="sheet-b">${body}</div>${foot ? `<div class="sheet-f">${foot}</div>` : ''}`;
+  $('#scrim').classList.add('on'); $('#sheet').classList.add('on');
+}
+function openDialog(title, sub, body, foot) {
+  $('#dialog').innerHTML = `<div class="dh"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${body ? `<div class="db">${body}</div>` : '<div style="height:16px"></div>'}<div class="df">${foot}</div>`;
+  $('#scrim').classList.add('on'); $('#dialog').classList.add('on');
+  const f = $('#dialog input'); if (f) setTimeout(() => f.focus(), 40);
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeOverlays(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeOverlays(); $('#userMenu').hidden = true; }
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && S.me) { e.preventDefault(); $('#globalSearch').focus(); }
+});
+
+/** Ask for a 2FA code when the user has 2FA on (or when required). */
+function askTotp(title, required) {
+  if (!S.me.user.totp_enabled && !required) return Promise.resolve(undefined);
+  if (!S.me.user.totp_enabled) { toast('Turn on two-factor authentication first', true); location.hash = '#/settings'; return Promise.reject(new Error('2FA required')); }
+  return new Promise((resolve, reject) => {
+    openDialog(esc(title), 'Enter the 6-digit code from your authenticator app.',
+      `<form id="totpF"><input class="input mono" name="code" inputmode="numeric" maxlength="6" placeholder="000000" required style="letter-spacing:.3em;text-align:center;font-size:16px;height:40px"></form>`,
+      `<button class="btn" id="tCancel">Cancel</button><button class="btn primary" form="totpF">Confirm</button>`);
+    $('#tCancel').onclick = () => { closeOverlays(); reject(new Error('cancelled')); };
+    $('#totpF').onsubmit = (e) => { e.preventDefault(); const c = new FormData(e.target).get('code'); closeOverlays(); resolve(String(c)); };
+  });
+}
+const quiet = (e) => { if (!['cancelled', '2FA required', 'Signed out'].includes(e.message)) toast(e.message, true); };
+
+/* =========================================================================
+   Preferences (configurable dashboard)
+   ========================================================================= */
+const DEFAULT_PREFS = {
+  overview: {
+    widgets: [{ id: 'kpis', visible: true }, { id: 'volume', visible: true }, { id: 'recent', visible: true }, { id: 'attention', visible: true }, { id: 'receiving', visible: true }, { id: 'breakdown', visible: true }, { id: 'top_customers', visible: true }],
+    kpis: ['today', 'month', 'success_rate', 'attention'], range: 30, metric: 'volume',
+  },
+  transactions: { columns: ['received', 'user', 'amount', 'status', 'reason', 'from', 'tx_hash', 'transaction_id'], density: 'comfortable', page_size: 25 },
+  sidebar_collapsed: false,
+};
+function prefs() {
+  const p = S.prefs || {};
+  const ov = { ...DEFAULT_PREFS.overview, ...(p.overview || {}) };
+  const known = new Set(ov.widgets.map((w) => w.id));
+  ov.widgets = [...ov.widgets, ...DEFAULT_PREFS.overview.widgets.filter((w) => !known.has(w.id))];
+  return { overview: ov, transactions: { ...DEFAULT_PREFS.transactions, ...(p.transactions || {}) }, sidebar_collapsed: !!p.sidebar_collapsed };
+}
+async function savePrefs(patch) {
+  const cur = prefs(); const next = { ...cur, ...patch };
+  S.prefs = (await api('/preferences', { method: 'PUT', body: next })).prefs;
+}
+
+/* =========================================================================
+   Auth & shell
+   ========================================================================= */
+function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#loginBrand').innerHTML = BRAND; }
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault(); const f = new FormData(e.target); $('#loginErr').textContent = '';
+  try {
+    await api('/login', { method: 'POST', body: { email: f.get('email'), password: f.get('password'), totp: f.get('totp') || undefined } });
+    $('#totpField').hidden = true; e.target.reset(); await boot();
+  } catch (err) {
+    if (err.data && err.data.totp_required) { $('#totpField').hidden = false; $('#lt').focus(); }
+    $('#loginErr').textContent = err.message;
+  }
+};
+
+const NAV = [
+  ['Payments', [['overview', 'Overview', 'grid'], ['transactions', 'Transactions', 'list'], ['customers', 'Customers', 'users']]],
+  ['Setup', [['receiving', 'Receiving wallet', 'wallet'], ['rules', 'Rules & limits', 'sliders']]],
+  ['Developers', [['api-keys', 'API keys', 'key'], ['webhooks', 'Callbacks', 'webhook']]],
+  ['Account', [['settings', 'Settings', 'settings']]],
+];
+function renderShell() {
+  $('#brand').innerHTML = BRAND;
+  $('#nav').innerHTML = NAV.map(([g, items]) => `<div class="grp label">${g}</div>` + items.map(([r, l, ic]) => `<a href="#/${r}" data-r="${r}" title="${l}">${icon(ic)}<span>${l}</span>${r === 'transactions' && S.me.needs_attention ? `<span class="cnt" title="Unidentified payments">${S.me.needs_attention}</span>` : ''}</a>`).join('')).join('');
+  $('#mAvatar').textContent = S.me.merchant.name.slice(0, 2).toUpperCase();
+  $('#mName').textContent = S.me.merchant.name;
+  $('#mId').textContent = S.me.merchant.id; $('#mId').dataset.copy = S.me.merchant.id;
+  $('#uAvatar').textContent = (S.me.user.name || S.me.user.email).slice(0, 1).toUpperCase();
+  $('#uIcon').innerHTML = icon('chevDown', 'sm');
+  $('#collapse').innerHTML = icon('panel'); $('#searchIcon').innerHTML = icon('search');
+  $('#shell').classList.toggle('collapsed', prefs().sidebar_collapsed);
+  $('#userMenu').innerHTML = `<div class="hd">${esc(S.me.user.email)}</div><a href="#/settings">${icon('settings')}Settings</a><a href="#/api-keys">${icon('key')}API keys</a><div class="sep"></div><button id="logout">${icon('logout')}Sign out</button>`;
+  $('#logout').onclick = async () => { await api('/logout', { method: 'POST' }).catch(() => {}); showLogin(); };
+}
+$('#collapse').onclick = () => { const c = !$('#shell').classList.contains('collapsed'); $('#shell').classList.toggle('collapsed', c); savePrefs({ sidebar_collapsed: c }).catch(() => {}); };
+$('#userBtn').onclick = (e) => { e.stopPropagation(); $('#userMenu').hidden = !$('#userMenu').hidden; };
+document.addEventListener('click', (e) => { if (!e.target.closest('#userDD')) $('#userMenu').hidden = true; });
+$('#globalSearch').onkeydown = (e) => { if (e.key === 'Enter' && e.target.value.trim()) { S.pendingSearch = e.target.value.trim(); e.target.value = ''; e.target.blur(); location.hash = '#/transactions'; route(); } };
+
+async function renderTicker() {
+  try {
+    const o = await api('/overview?days=30');
+    const item = (l, v, extra = '') => `<span>${l}<b class="num">${v}</b>${extra}</span>`;
+    const d = (x) => (x === null || x === undefined ? '' : ` <span class="${x >= 0 ? 'pos' : 'neg'}" style="margin-left:4px">${x > 0 ? '+' : ''}${x}%</span>`);
+    $('#ticker').innerHTML = [
+      `<span class="row" style="gap:6px;color:var(--text-2)">${LOGO.replace('width="24" height="24"', 'width="14" height="14"')}USDT · TRC20</span>`, '<span class="sep"></span>',
+      item('Today', num(o.today.volume), d(o.today.delta)), item('Month', num(o.month.volume), d(o.month.delta)),
+      item('Success', o.success_rate === null ? '—' : o.success_rate + '%'),
+      item('Awaiting TxID', o.attention.pending.count), item('Unidentified', o.attention.unidentified.count),
+      '<span class="grow"></span>',
+      (() => { const age = o.network.last_run ? (Date.now() - new Date(o.network.last_run)) / 1000 : null; const ok = age !== null && age < 120;
+        return `<span title="Last blockchain check ${o.network.last_run ? new Date(o.network.last_run).toLocaleTimeString() : 'never'}"><span class="status-dot" style="background:${ok ? 'var(--pos)' : 'var(--warn)'}"></span>${ok ? 'Watching TRON · live' : 'Watcher delayed'}</span>`; })(),
+    ].join('');
+  } catch {}
+}
+
+async function boot() {
+  try { [S.me, { prefs: S.prefs, options: S.options }] = await Promise.all([api('/me'), api('/preferences')]); } catch { return showLogin(); }
+  $('#login').hidden = true; $('#app').hidden = false;
+  renderShell(); renderTicker(); route();
+}
+
+/* =========================================================================
+   Router
+   ========================================================================= */
+const routes = {};
+function route() {
+  if (!S.me) return;
+  const r = (location.hash.replace(/^#\//, '') || 'overview').split('?')[0];
+  $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.r === r));
+  closeOverlays();
+  const fn = routes[r] || routes.overview;
+  $('#view').innerHTML = `<div class="empty">Loading…</div>`;
+  $('.content').scrollTop = 0;
+  fn().catch((e) => { if (e.message !== 'Signed out') $('#view').innerHTML = `<div class="alert warn">${icon('alert')}<div>${esc(e.message)}</div></div>`; });
+}
+window.addEventListener('hashchange', route);
+const pageHead = (title, sub, actions = '') => `<div class="ph"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="grow"></div><div class="row">${actions}</div></div>`;
+
+/* =========================================================================
+   Charts
+   ========================================================================= */
+function sparkline(values, color) {
+  const W = 84, H = 28; const max = Math.max(...values, 0.0001), min = Math.min(...values, 0);
+  const x = (i) => (i * W) / Math.max(1, values.length - 1); const y = (v) => H - 2 - ((v - min) / (max - min || 1)) * (H - 4);
+  const d = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function mainChart(series, metric) {
+  const W = 900, H = 280, P = { l: 8, r: 64, t: 12, b: 26 }, BAR = 44;
+  const vals = series.map((d) => Number(metric === 'volume' ? d.volume : d.count));
+  const held = series.map((d) => Number(metric === 'volume' ? d.held_volume : d.held));
+  const max = Math.max(1, ...vals) * 1.12;
+  const iw = W - P.l - P.r, ih = H - P.t - P.b - BAR - 8;
+  const x = (i) => P.l + (i * iw) / Math.max(1, series.length - 1);
+  const y = (v) => P.t + ih - (v / max) * ih;
+  const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const area = `${line}L${x(vals.length - 1)},${P.t + ih}L${x(0)},${P.t + ih}Z`;
+  const hmax = Math.max(1, ...held), bw = Math.max(2, iw / series.length - 3), by = H - P.b;
+  const fmtA = (v) => (metric === 'volume' ? (v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : Math.round(v).toString()) : Math.round(v).toString());
+  const grid = [0.25, 0.5, 0.75, 1].map((f) => { const v = max * f / 1.12; return `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1d222c" stroke-dasharray="2 4"/><text x="${W - P.r + 8}" y="${y(v) + 3.5}">${fmtA(v)}</text>`; }).join('');
+  const step = Math.ceil(series.length / 8);
+  const xl = series.map((d, i) => (i % step === 0 || i === series.length - 1) && !(i !== series.length - 1 && series.length - 1 - i < step / 2)
+    ? `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle'}">${new Date(d.day).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</text>` : '').join('');
+  const last = vals[vals.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" id="mc" style="display:block;font:10.5px var(--mono);fill:#6e7685;cursor:crosshair">
+    <defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6a83e" stop-opacity=".18"/><stop offset="1" stop-color="#d6a83e" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${xl}
+    <line x1="${P.l}" x2="${W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}" stroke="#272d39"/>
+    ${held.map((h, i) => (h ? `<rect x="${x(i) - bw / 2}" y="${by - (h / hmax) * BAR}" width="${bw}" height="${(h / hmax) * BAR}" fill="#4fb3bf" opacity=".32" rx="1"/>` : '')).join('')}
+    <path d="${area}" fill="url(#fa)"/><path d="${line}" fill="none" stroke="#d6a83e" stroke-width="1.6" stroke-linejoin="round"/>
+    <g><rect x="${W - P.r + 2}" y="${y(last) - 9}" width="${P.r - 4}" height="18" rx="4" fill="#d6a83e"/><text x="${W - P.r + 8}" y="${y(last) + 3.5}" fill="#16110a" font-weight="600">${fmtA(last)}</text></g>
+    <g id="xh" style="display:none" pointer-events="none"><line id="xhl" y1="${P.t}" y2="${by}" stroke="#4c5361" stroke-dasharray="3 3"/><circle id="xhc" r="3.5" fill="#0f1217" stroke="#d6a83e" stroke-width="1.6"/></g>
+    <rect x="${P.l}" y="${P.t}" width="${iw}" height="${H - P.t - P.b}" fill="transparent" id="mchit"/>
+  </svg><div id="mctip" class="card" style="position:absolute;display:none;padding:10px 12px;pointer-events:none;min-width:180px;box-shadow:0 12px 32px rgba(0,0,0,.45);background:var(--surface-2);border-color:var(--border-2)"></div>`;
+}
+function wireMainChart(series, metric) {
+  const svg = $('#mc'); if (!svg) return; const tip = $('#mctip'); const W = 900, P = { l: 8, r: 64 }; const iw = W - P.l - P.r;
+  svg.parentElement.style.position = 'relative';
+  const vals = series.map((d) => Number(metric === 'volume' ? d.volume : d.count)); const max = Math.max(1, ...vals) * 1.12;
+  const ih = 280 - 12 - 26 - 44 - 8;
+  svg.addEventListener('mousemove', (e) => {
+    const r = svg.getBoundingClientRect(); const sx = ((e.clientX - r.left) / r.width) * W;
+    const i = Math.max(0, Math.min(series.length - 1, Math.round(((sx - P.l) / iw) * (series.length - 1)))); const d = series[i];
+    const cx = P.l + (i * iw) / Math.max(1, series.length - 1), cy = 12 + ih - (vals[i] / max) * ih;
+    $('#xh').style.display = ''; $('#xhl').setAttribute('x1', cx); $('#xhl').setAttribute('x2', cx); $('#xhc').setAttribute('cx', cx); $('#xhc').setAttribute('cy', cy);
+    tip.style.display = 'block';
+    tip.innerHTML = `<div class="label" style="margin-bottom:6px">${new Date(d.day).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}</div>
+      <div class="row" style="justify-content:space-between"><span class="t3">Volume</span><span class="num">${num(d.volume)} USDT</span></div>
+      <div class="row" style="justify-content:space-between"><span class="t3">Payments</span><span class="num">${d.count}</span></div>
+      <div class="row" style="justify-content:space-between"><span class="t3">Held</span><span class="num">${d.held} · ${num(d.held_volume)}</span></div>`;
+    const px = (cx / W) * r.width; tip.style.left = Math.min(px + 14, r.width - 200) + 'px'; tip.style.top = '8px';
+  });
+  svg.addEventListener('mouseleave', () => { $('#xh').style.display = 'none'; tip.style.display = 'none'; });
+}
+
+/* =========================================================================
+   Transaction table (shared, configurable columns)
+   ========================================================================= */
+const COLS = {
+  received: { label: 'Received', cell: (t) => `<span title="${esc(new Date(t.received_at).toLocaleString())}">${dt(t.received_at)}</span>` },
+  user: { label: 'User ID', cell: (t) => (t.user_id ? `<span class="mono">${esc(short(t.user_id, 14, 4))}</span>` : t.claimed_by ? `<span class="t3">claimed by </span><span class="mono" style="color:var(--orange)">${esc(short(t.claimed_by, 12, 3))}</span>` : `<span class="t4">—</span>`) },
+  amount: { label: 'Amount', r: true, cell: (t) => `<span class="amt">${num(t.amount)}</span><span class="unit">USDT</span>` },
+  status: { label: 'Status', cell: (t) => badge(t.status) },
+  reason: { label: 'Reason', cell: (t) => `<span class="t3">${esc(reasonText(t.reason))}</span>` },
+  tx_hash: { label: 'Tx hash', cell: (t) => `<a class="mono" href="${scanTx(t.tx_hash)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(short(t.tx_hash, 8, 6))}</a>` },
+  from: { label: 'From', cell: (t) => `<span class="mono t2">${esc(short(t.from_address, 6, 6))}</span>` },
+  matched_by: { label: 'Matched by', cell: (t) => `<span class="t3">${esc(({ wallet: 'Registered wallet', claim: 'TxID claim', assign: 'Assigned' })[t.matched_by] || '—')}</span>` },
+  transaction_id: { label: 'Transaction ID', cell: (t) => `<span class="mono t3 copyable" data-copy="${esc(t.transaction_id)}" title="Copy">${esc(short(t.transaction_id, 10, 4))}</span>` },
+  block: { label: 'Block', r: true, cell: (t) => `<span class="mono t3">${Number(t.block_number).toLocaleString('en-US')}</span>` },
+  completed: { label: 'Completed', cell: (t) => `<span class="t3">${t.completed_at ? dt(t.completed_at) : '—'}</span>` },
+};
+function txTable(list, cols, density = 'comfortable', emptyMsg = 'No transactions match these filters.') {
+  if (!list.length) return `<div class="empty"><b>Nothing here yet</b>${emptyMsg}</div>`;
+  return `<div class="tbl-wrap"><table class="tbl ${density === 'compact' ? 'compact' : ''}"><thead><tr>${cols.map((c) => `<th class="${COLS[c].r ? 'r' : ''}">${COLS[c].label}</th>`).join('')}</tr></thead>
+    <tbody>${list.map((t) => `<tr class="click" data-tx="${esc(t.transaction_id)}">${cols.map((c) => `<td class="${COLS[c].r ? 'r' : ''}">${COLS[c].cell(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function bindTx(root) { $$('tr[data-tx]', root).forEach((tr) => (tr.onclick = () => showTx(tr.dataset.tx))); }
+
+async function showTx(id) {
+  const t = await api('/transactions/' + id);
+  const A = t.actions;
+  const body = `
+    <div class="row" style="align-items:baseline;gap:8px;margin-bottom:8px"><span style="font-size:28px;font-weight:600;letter-spacing:-.02em" class="num">${num(t.amount)}</span><span class="t3">USDT</span></div>
+    <div class="row" style="margin-bottom:20px">${badge(t.status)}<span class="t3">${esc(reasonText(t.reason))}</span></div>
+    ${t.status === 'blocked' && !A.release ? `<div class="alert warn" style="margin-bottom:20px">${icon('shield')}<div>On compliance hold. Net Crypto operations will review this payment.</div></div>` : ''}
+    ${t.status === 'unidentified' ? `<div class="alert warn" style="margin-bottom:20px">${icon('info')}<div>The sending wallet was not registered to any user before this payment.${t.claimed_by ? ` <b>${esc(t.claimed_by)}</b> pasted this TxID — check with the user, then assign it.` : ' Assign it once you know who paid.'}</div></div>` : ''}
+    <dl class="kv">
+      <dt>Transaction ID</dt><dd class="mono row">${esc(t.transaction_id)}<button class="btn ghost icon sm" data-copy="${esc(t.transaction_id)}" title="Copy">${icon('copy', 'sm')}</button></dd>
+      <dt>Tx hash</dt><dd class="mono"><a href="${scanTx(t.tx_hash)}" target="_blank" rel="noopener">${esc(t.tx_hash)}</a></dd>
+      <dt>User ID</dt><dd class="mono">${t.user_id ? esc(t.user_id) : '<span class="t4">—</span>'}</dd>
+      <dt>Matched by</dt><dd>${esc(({ wallet: 'Registered wallet', claim: 'TxID claim', assign: 'Assigned manually' })[t.matched_by] || '—')}</dd>
+      <dt>From wallet</dt><dd class="mono"><a href="${scanAddr(t.from_address)}" target="_blank" rel="noopener">${esc(t.from_address)}</a>
+        <div class="t3" style="font-family:var(--sans);font-size:12px;margin-top:2px">${t.sender_registered_to ? `Registered to <b style="color:var(--text-2)">${esc(t.sender_registered_to.user_id)}</b> since ${dt(t.sender_registered_to.since)}` : 'Not registered to any user'}</div></dd>
+      <dt>To (receiving)</dt><dd class="mono">${esc(t.to_address)}</dd>
+      <dt>Block</dt><dd class="mono">${Number(t.block_number).toLocaleString('en-US')}</dd>
+      <dt>Received</dt><dd>${esc(new Date(t.received_at).toLocaleString())}</dd>
+      <dt>Completed</dt><dd>${t.completed_at ? esc(new Date(t.completed_at).toLocaleString()) : '—'}</dd>
+      ${t.note ? `<dt>Note</dt><dd>${esc(t.note)}</dd>` : ''}
+    </dl>
+    <div class="label" style="margin:28px 0 10px">TxID claims</div>
+    ${t.claims.length ? `<div class="card flush"><table class="tbl compact"><tbody>${t.claims.map((c) => `<tr><td class="mono">${esc(c.user_id)}</td><td><span class="badge b-${({ processed: 'success', under_review: 'unidentified', rejected: 'failed', not_confirmed: 'pending' })[c.result]}"><i></i>${({ processed: 'Processed', under_review: 'Under review', rejected: 'Rejected', not_confirmed: 'Not confirmed' })[c.result]}</span></td><td class="t3">${esc(c.reason ? c.reason.replace(/_/g, ' ') : '')}</td><td class="t3 r">${ago(c.created_at)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="t3">No one has pasted this TxID.</div>'}
+    <div class="label" style="margin:28px 0 10px">Callback attempts</div>
+    ${t.callbacks.length ? `<div class="card flush"><table class="tbl compact"><tbody>${t.callbacks.map((c) => `<tr><td>${badge(c.status === 'pending' ? 'queued' : c.status)}</td><td class="t3">${esc(STATUS[c.payload.status] || c.payload.status)}</td><td class="num t3">${c.attempts}×</td><td class="mono t3">${esc(c.last_status_code ?? '')}</td><td class="t3 r">${ago(c.created_at)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="t3">No callbacks for this payment.</div>'}`;
+  const canResend = ['success', 'below_minimum', 'blocked', 'failed'].includes(t.status);
+  const foot = `${canResend ? `<button class="btn" id="resend">${icon('refresh')}Resend callback</button>` : ''}
+    ${A.release ? `<button class="btn primary" id="act" data-a="release">Release payment</button>` : ''}
+    ${A.credit ? `<button class="btn primary" id="act" data-a="credit">Credit now</button>` : ''}
+    ${A.assign ? `<button class="btn primary" id="act" data-a="assign">Assign to user</button>` : ''}`;
+  openSheet('Transaction', body, foot);
+  if ($('#resend')) $('#resend').onclick = async () => { try { await api(`/transactions/${id}/resend-callback`, { method: 'POST' }); toast('Callback queued'); showTx(id); } catch (e) { quiet(e); } };
+  const act = $('#act');
+  if (act) act.onclick = () => {
+    const a = act.dataset.a;
+    const copy = {
+      release: ['Release payment', 'It becomes <b>success</b> and your system receives a success callback.', 'Release'],
+      credit: ['Credit without TxID', `Credit <b>${esc(t.user_id)}</b> now instead of waiting for them to paste the TxID.`, 'Credit now'],
+      assign: ['Assign payment', 'Credit this payment to a user. Only do this once you\'ve confirmed who sent it.', 'Assign & credit'],
+    }[a];
+    openDialog(copy[0], copy[1], `<form id="actF">
+      ${a === 'assign' ? `<div class="field"><label>User ID</label><input class="input mono" name="user_id" required value="${esc(t.claimed_by || '')}" placeholder="u_10492"></div>
+        <label class="check" style="margin-bottom:16px"><input type="checkbox" name="link" checked>Also register <span class="mono">${esc(short(t.from_address, 6, 6))}</span> as this user's wallet</label>` : ''}
+      <div class="field" style="margin:0"><label>Reason</label><input class="input" name="reason" required minlength="3" placeholder="e.g. Verified with the customer"><span class="help">Saved to the activity log.</span></div></form>`,
+      `<button class="btn" data-close>Cancel</button><button class="btn primary" form="actF">${copy[2]}</button>`);
+    $('#actF').onsubmit = async (e) => {
+      e.preventDefault(); const f = new FormData(e.target);
+      const body = { reason: f.get('reason') }; if (a === 'assign') { body.user_id = String(f.get('user_id')).trim(); body.link_wallet = !!f.get('link'); }
+      try { closeOverlays(); body.totp = await askTotp('Confirm'); const r = await api(`/transactions/${id}/${a}`, { method: 'POST', body });
+        toast(r.status === 'success' ? 'Payment credited' : `Recorded as ${STATUS[r.status] || r.status}`); if (r.wallet_note) toast(r.wallet_note, true);
+        S.me = await api('/me'); renderShell(); route(); renderTicker(); } catch (err) { quiet(err); }
+    };
+  };
+}
+
+/* =========================================================================
+   Overview (configurable)
+   ========================================================================= */
+const KPI_DEFS = {
+  today: { label: 'Volume today', v: (o) => [num(o.today.volume), 'USDT'], foot: (o) => `${deltaBadge(o.today.delta)}<span>vs yesterday · ${o.today.count} payments</span>`, spark: (o) => o.series.map((d) => +d.volume), up: (o) => (o.today.delta ?? 0) >= 0 },
+  month: { label: 'Volume this month', v: (o) => [num(o.month.volume), 'USDT'], foot: (o) => `${deltaBadge(o.month.delta)}<span>vs last month · ${o.month.count} payments</span>`, spark: (o) => o.series.map((d) => +d.volume), up: (o) => (o.month.delta ?? 0) >= 0 },
+  success_rate: { label: 'Success rate', v: (o) => [o.success_rate ?? '—', o.success_rate === null ? '' : '%'], foot: (o) => `${deltaBadge(o.success_rate_delta, ' pt')}<span>${o.success_count} of ${o.total_count} payments</span>`, spark: (o) => o.series.map((d) => (d.count + d.held ? d.count / (d.count + d.held) : 1)), up: (o) => (o.success_rate_delta ?? 0) >= 0 },
+  attention: { label: 'Needs attention', v: (o) => [o.attention.pending.count + o.attention.unidentified.count, 'payments'], foot: (o) => `<span>${num(o.attention_amount)} USDT · ${o.attention.unidentified.count} unidentified</span>` },
+  payers: { label: 'Paying customers', v: (o) => [o.payers.toLocaleString('en-US'), ''], foot: (o) => `<span>in the last ${o.days} days</span>` },
+  avg_ticket: { label: 'Average payment', v: (o) => [num(o.avg_ticket), 'USDT'], foot: (o) => `<span>successful, last ${o.days} days</span>` },
+  received: { label: 'Received', v: (o) => [num(o.received), 'USDT'], foot: (o) => `<span>all payments, last ${o.days} days</span>` },
+  wallets: { label: 'Registered wallets', v: (o) => [o.receiving.wallets.toLocaleString('en-US'), ''], foot: (o) => `<span>across ${o.receiving.wallet_users} users</span>` },
+};
+const WIDGET_NAMES = { kpis: 'Key metrics', volume: 'Volume chart', recent: 'Latest transactions', attention: 'Needs attention', receiving: 'Receiving wallet', breakdown: 'Status breakdown', top_customers: 'Top customers' };
+const RIGHT = new Set(['attention', 'receiving', 'breakdown', 'top_customers']);
+
+routes.overview = async () => {
+  const P = prefs().overview;
+  const o = await api('/overview?days=' + P.range);
+  const me = S.me;
+  const visible = P.widgets.filter((w) => w.visible).map((w) => w.id);
+  const W = {
+    kpis: () => `<div class="stats" style="--n:${Math.min(P.kpis.length, 6)}">${P.kpis.map((k) => { const d = KPI_DEFS[k]; const [v, u] = d.v(o);
+      return `<div class="card stat"><span class="label">${d.label}</span><span class="v">${esc(v)}<small>${u}</small></span><div class="foot">${d.foot(o)}</div>${d.spark ? sparkline(d.spark(o), d.up(o) ? '#3ecf8e' : '#ef6170') : ''}</div>`; }).join('')}</div>`,
+    volume: () => `<div class="card"><div class="card-h"><h2>${P.metric === 'volume' ? 'Successful volume' : 'Successful payments'}</h2><span class="sub">· held payments as bars</span><div class="grow"></div>
+      <div class="seg" id="metricSeg"><button data-m="volume" class="${P.metric === 'volume' ? 'on' : ''}">USDT</button><button data-m="count" class="${P.metric === 'count' ? 'on' : ''}">Count</button></div></div>
+      <div class="card-b" style="padding:12px 8px 4px 16px">${mainChart(o.series, P.metric)}</div></div>`,
+    recent: () => `<div class="card flush"><div class="card-h"><h2>Latest transactions</h2><div class="grow"></div><a class="btn ghost sm" href="#/transactions">View all${icon('chevR', 'sm')}</a></div>
+      <div class="card-b" id="recent">${txTable(o.recent, ['received', 'user', 'amount', 'status', 'transaction_id'], 'compact', 'Payments appear here as soon as they confirm.')}</div></div>`,
+    attention: () => { const A = o.attention;
+      const row = (st, label, hint) => `<a class="list-row" href="#/transactions?status=${st}" data-status="${st}" title="${hint}" style="text-decoration:none;color:inherit">${badge(st)}<span class="grow"></span><span class="num" style="font-weight:600;width:40px;text-align:right">${A[st].count}</span><span class="num t3" style="width:96px;text-align:right">${num(A[st].amount)}</span>${icon('chevR', 'sm')}</a>`;
+      return `<div class="card flush"><div class="card-h"><h2>Needs attention</h2><div class="grow"></div><span class="sub">count · USDT</span></div><div class="card-b">
+        ${row('unidentified', '', 'Sender not registered')}${row('pending', '', 'User hasn\'t pasted TxID')}${row('blocked', '', 'Over a limit or on hold')}${row('below_minimum', '', 'Under minimum')}
+      </div></div>`; },
+    receiving: () => { const r = o.receiving;
+      return `<div class="card"><div class="card-h"><h2>Receiving wallet</h2><div class="grow"></div><a class="btn ghost sm" href="#/receiving">Manage</a></div><div class="card-b">
+        ${r.address ? `<div class="mono copyable" data-copy="${esc(r.address)}" title="Copy" style="font-size:13px;color:var(--text);word-break:break-all;margin-bottom:12px">${esc(r.address)}</div>` : `<div class="neg" style="margin-bottom:12px">Not set — payments can't be received yet</div>`}
+        <dl class="kv" style="grid-template-columns:110px 1fr;font-size:12.5px">
+          ${r.pending ? `<dt>Changing to</dt><dd class="mono" style="color:var(--warn)">${esc(short(r.pending.address, 8, 6))} · ${dt(r.pending.effective_at)}</dd>` : ''}
+          <dt>Crediting</dt><dd>${r.auto_credit ? 'Automatic from registered wallets' : 'After the user pastes the TxID'}</dd>
+          <dt>Wallets</dt><dd>${r.wallets} registered · ${r.wallet_users} users</dd>
+          <dt>Custody</dt><dd class="t2">Funds go straight to your wallet</dd>
+        </dl></div></div>`; },
+    breakdown: () => { const get = (s) => o.status_mix.find((m) => m.status === s) || { count: 0, amount: '0' };
+      const list = ['success', 'pending', 'unidentified', 'below_minimum', 'blocked', 'failed'];
+      const tot = Math.max(1, list.reduce((a, s) => a + get(s).count, 0)), ok = get('success').count + get('failed').count;
+      const color = { success: 'var(--pos)', pending: 'var(--info)', unidentified: 'var(--orange)', below_minimum: 'var(--warn)', blocked: 'var(--violet)', failed: 'var(--neg)' };
+      return `<div class="card"><div class="card-h"><h2>Status breakdown</h2><span class="sub">· ${o.days}d</span></div><div class="card-b">
+        <div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:6px"><span><b class="num">${ok}</b> <span class="t3">credited</span></span><span><b class="num">${tot - ok}</b> <span class="t3">open or held</span></span></div>
+        <div class="split" style="margin-bottom:16px">${list.map((s) => `<div style="width:${(get(s).count / tot) * 100}%;background:${color[s]}"></div>`).join('')}</div>
+        ${list.map((s) => { const m = get(s);
+          return `<div class="row" style="height:32px"><span style="width:132px">${badge(s)}</span><div class="meter grow"><div style="width:${(m.count / tot) * 100}%;background:${color[s]}"></div></div><span class="num" style="width:36px;text-align:right">${m.count}</span></div>`; }).join('')}
+      </div></div>`; },
+    top_customers: () => { const max = Math.max(1, ...o.top_customers.map((c) => +c.volume));
+      return `<div class="card flush"><div class="card-h"><h2>Top customers</h2><span class="sub">· ${o.days}d</span><div class="grow"></div><a class="btn ghost sm" href="#/customers">All</a></div><div class="card-b">
+        ${o.top_customers.length ? o.top_customers.map((c, i) => `<div class="list-row"><span class="t4 num" style="width:14px">${i + 1}</span><div class="grow"><div class="row" style="justify-content:space-between"><span class="mono trunc">${esc(c.user_id)}</span><span class="num">${num(c.volume)}</span></div><div class="meter" style="margin-top:6px"><div style="width:${(c.volume / max) * 100}%;background:var(--teal)"></div></div></div></div>`).join('') : '<div class="empty">No paying customers yet.</div>'}
+      </div></div>`; },
+  };
+  const steps = [[!!me.receiving.address, 'Set receiving wallet', '#/receiving'], [me.api_keys > 0, 'Create an API key', '#/api-keys'], [me.webhook_configured, 'Add callback URL', '#/webhooks'], [me.user.totp_enabled, 'Turn on 2FA', '#/settings']];
+  const todo = steps.filter((s) => !s[0]).length;
+  const left = visible.filter((id) => id !== 'kpis' && !RIGHT.has(id)), right = visible.filter((id) => RIGHT.has(id));
+  $('#view').innerHTML = pageHead('Overview', `${esc(me.merchant.name)} · last ${P.range} days`,
+    `<div class="seg" id="rangeSeg">${[7, 30, 90].map((d) => `<button data-d="${d}" class="${P.range === d ? 'on' : ''}">${d}D</button>`).join('')}</div>
+     <a class="btn" href="/dash/api/transactions.csv">${icon('download')}Export</a><button class="btn" id="customize">${icon('custom')}Customize</button>`) +
+    (todo ? `<div class="card steps" style="margin-bottom:12px"><div class="card-h"><h2>Finish setup</h2><span class="sub">· ${steps.length - todo} of ${steps.length} done</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr)">${steps.map((s) => `<a class="s ${s[0] ? 'done' : ''}" href="${s[2]}" style="text-decoration:none;border-right:1px solid var(--border)"><span class="c">${s[0] ? icon('check', 'sm') : ''}</span>${s[1]}</a>`).join('')}</div></div>` : '') +
+    (visible.includes('kpis') ? W.kpis() : '') +
+    `<div class="layout" style="${!right.length ? 'grid-template-columns:1fr' : ''}${!left.length ? ';grid-template-columns:1fr' : ''}"><div class="colw">${left.map((id) => W[id]()).join('')}</div>${right.length ? `<div class="colw">${right.map((id) => W[id]()).join('')}</div>` : ''}</div>`;
+  if (visible.includes('volume')) wireMainChart(o.series, P.metric);
+  if ($('#recent')) bindTx($('#recent'));
+  $$('[data-status]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); S.pendingStatus = a.dataset.status; location.hash = '#/transactions'; }));
+  $$('#rangeSeg button').forEach((b) => (b.onclick = async () => { await savePrefs({ overview: { ...P, range: Number(b.dataset.d) } }); route(); }));
+  $$('#metricSeg button').forEach((b) => (b.onclick = async () => { await savePrefs({ overview: { ...P, metric: b.dataset.m } }); route(); }));
+  $('#customize').onclick = () => openCustomize();
+};
+
+function openCustomize() {
+  const P = JSON.parse(JSON.stringify(prefs().overview));
+  const render = () => {
+    $('#cw').innerHTML = P.widgets.map((w, i) => `<div class="wl ${w.visible ? '' : 'off'}"><span class="grip">${icon('grip')}</span><span class="grow">${WIDGET_NAMES[w.id]}</span>
+      <button class="btn ghost icon sm" data-up="${i}" ${i === 0 ? 'disabled' : ''} title="Move up">${icon('chevUp', 'sm')}</button><button class="btn ghost icon sm" data-down="${i}" ${i === P.widgets.length - 1 ? 'disabled' : ''} title="Move down">${icon('chevDown', 'sm')}</button>
+      <label class="switch" title="Show"><input type="checkbox" data-vis="${i}" ${w.visible ? 'checked' : ''}><span></span></label></div>`).join('');
+    $('#ck').innerHTML = Object.entries(KPI_DEFS).map(([k, d]) => `<label class="check" style="height:30px"><input type="checkbox" data-kpi="${k}" ${P.kpis.includes(k) ? 'checked' : ''}>${d.label}</label>`).join('');
+  };
+  openSheet('Customize overview', `
+    <div class="label" style="margin-bottom:8px">Widgets</div><p class="help" style="margin:0 0 12px">Show, hide and reorder. Chart and tables sit on the left, panels on the right.</p><div id="cw"></div>
+    <div class="label" style="margin:24px 0 8px">Key metrics <span class="t4" style="text-transform:none;letter-spacing:0">· choose up to 6</span></div><div id="ck" style="display:grid;grid-template-columns:1fr 1fr;column-gap:12px"></div>
+    <div class="label" style="margin:24px 0 8px">Defaults</div>
+    <div class="row" style="justify-content:space-between;height:40px"><span>Time range</span><div class="seg" id="cr">${[7, 30, 90].map((d) => `<button data-d="${d}" class="${P.range === d ? 'on' : ''}">${d}D</button>`).join('')}</div></div>
+    <div class="row" style="justify-content:space-between;height:40px"><span>Chart metric</span><div class="seg" id="cm"><button data-m="volume" class="${P.metric === 'volume' ? 'on' : ''}">USDT</button><button data-m="count" class="${P.metric === 'count' ? 'on' : ''}">Count</button></div></div>`,
+    `<button class="btn ghost" id="cReset">Reset to default</button><div class="grow"></div><button class="btn" data-close>Cancel</button><button class="btn primary" id="cSave">Save layout</button>`);
+  render();
+  $('#sheet').onclick = (e) => {
+    const up = e.target.closest('[data-up]'), down = e.target.closest('[data-down]');
+    if (up) { const i = +up.dataset.up; [P.widgets[i - 1], P.widgets[i]] = [P.widgets[i], P.widgets[i - 1]]; render(); }
+    if (down) { const i = +down.dataset.down; [P.widgets[i + 1], P.widgets[i]] = [P.widgets[i], P.widgets[i + 1]]; render(); }
+    const r = e.target.closest('#cr button'); if (r) { P.range = +r.dataset.d; $$('#cr button').forEach((b) => b.classList.toggle('on', b === r)); }
+    const m = e.target.closest('#cm button'); if (m) { P.metric = m.dataset.m; $$('#cm button').forEach((b) => b.classList.toggle('on', b === m)); }
+  };
+  $('#sheet').onchange = (e) => {
+    if (e.target.dataset.vis !== undefined) { P.widgets[+e.target.dataset.vis].visible = e.target.checked; render(); }
+    if (e.target.dataset.kpi) {
+      const k = e.target.dataset.kpi;
+      if (e.target.checked) { if (P.kpis.length >= 6) { e.target.checked = false; return toast('Up to 6 metrics', true); } P.kpis = Object.keys(KPI_DEFS).filter((x) => x === k || P.kpis.includes(x)); }
+      else { if (P.kpis.length <= 1) { e.target.checked = true; return; } P.kpis = P.kpis.filter((x) => x !== k); }
+    }
+  };
+  $('#cReset').onclick = async () => { await savePrefs({ overview: DEFAULT_PREFS.overview }); toast('Layout reset'); $('#sheet').onclick = $('#sheet').onchange = null; route(); };
+  $('#cSave').onclick = async () => { try { await savePrefs({ overview: P }); toast('Layout saved'); $('#sheet').onclick = $('#sheet').onchange = null; route(); } catch (e) { quiet(e); } };
+}
+
+/* =========================================================================
+   Transactions (configurable columns, density, page size)
+   ========================================================================= */
+routes.transactions = async () => {
+  const TP = prefs().transactions;
+  const st = { status: S.pendingStatus || '', q: S.pendingSearch || '', from: '', to: '', page: 1 }; S.pendingSearch = ''; S.pendingStatus = '';
+  const TABS = [['', 'All'], ['success', 'Success'], ['pending', 'Awaiting TxID'], ['unidentified', 'Unidentified'], ['below_minimum', 'Below minimum'], ['blocked', 'Blocked'], ['failed', 'Failed']];
+  $('#view').innerHTML = pageHead('Transactions', 'Every USDT payment into your receiving wallet', `<a class="btn" id="csv">${icon('download')}Export CSV</a>`) +
+    `<div class="card flush">
+      <div style="padding:0 16px"><div class="tabs" id="tabs">${TABS.map(([v, l]) => `<button data-s="${v}" class="${v === st.status ? 'on' : ''}">${l}${v === 'unidentified' && S.me.needs_attention ? ` <span class="badge b-unidentified" style="height:18px;padding:0 6px">${S.me.needs_attention}</span>` : ''}</button>`).join('')}</div></div>
+      <div class="row wrap" style="padding:12px 16px;border-bottom:1px solid var(--border)">
+        <div class="search grow" style="min-width:300px;max-width:440px"><span>${icon('search')}</span><input class="input" id="q" placeholder="Transaction ID, tx hash, user ID, address" value="${esc(st.q)}"></div>
+        <input class="input" type="date" id="from" style="width:150px" title="From"><span class="t4">–</span><input class="input" type="date" id="to" style="width:150px" title="To">
+        <div class="grow"></div>
+        <div class="seg" id="dens" title="Row density"><button data-d="comfortable" class="${TP.density === 'comfortable' ? 'on' : ''}">Comfortable</button><button data-d="compact" class="${TP.density === 'compact' ? 'on' : ''}">Compact</button></div>
+        <button class="btn" id="colsBtn">${icon('columns')}Columns</button>
+      </div>
+      <div id="list"></div>
+      <div class="tfoot"><span id="count"></span><div class="grow"></div><span>Rows</span><select class="input" id="ps" style="width:72px;height:28px;font-size:12px">${[10, 25, 50, 100].map((n) => `<option ${TP.page_size === n ? 'selected' : ''}>${n}</option>`).join('')}</select><div class="pager" id="pager"></div></div>
+    </div>`;
+  const qs = () => new URLSearchParams(Object.entries({ ...st, limit: prefs().transactions.page_size }).filter(([, v]) => v !== '' && v !== null)).toString();
+  const load = async () => {
+    const T = prefs().transactions;
+    const r = await api('/transactions?' + qs());
+    $('#list').innerHTML = txTable(r.data, T.columns, T.density); bindTx($('#list'));
+    const pages = Math.max(1, Math.ceil(r.total / r.limit)); const a = r.total ? (st.page - 1) * r.limit + 1 : 0, b = Math.min(r.total, st.page * r.limit);
+    $('#count').textContent = `Showing ${a}–${b} of ${r.total.toLocaleString('en-US')}`;
+    const nums = [...new Set([1, st.page - 1, st.page, st.page + 1, pages].filter((p) => p >= 1 && p <= pages))].sort((x, y) => x - y);
+    let html = `<button data-p="${st.page - 1}" ${st.page <= 1 ? 'disabled' : ''}>${icon('chevL', 'sm')}</button>`; let prev = 0;
+    for (const p of nums) { if (p - prev > 1) html += `<span class="t4">…</span>`; html += `<button data-p="${p}" class="${p === st.page ? 'on' : ''}">${p}</button>`; prev = p; }
+    $('#pager').innerHTML = html + `<button data-p="${st.page + 1}" ${st.page >= pages ? 'disabled' : ''}>${icon('chevR', 'sm')}</button>`;
+    $('#csv').href = '/dash/api/transactions.csv?' + qs();
+  };
+  $('#pager').onclick = (e) => { const b = e.target.closest('[data-p]'); if (b) { st.page = +b.dataset.p; load(); } };
+  $('#tabs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); st.status = b.dataset.s; st.page = 1; load(); };
+  const go = () => { st.q = $('#q').value.trim(); st.from = $('#from').value; st.to = $('#to').value; st.page = 1; load(); };
+  $('#q').onkeydown = (e) => { if (e.key === 'Enter') go(); }; $('#from').onchange = go; $('#to').onchange = go;
+  $$('#dens button').forEach((b) => (b.onclick = async () => { $$('#dens button').forEach((x) => x.classList.toggle('on', x === b)); await savePrefs({ transactions: { ...prefs().transactions, density: b.dataset.d } }); load(); }));
+  $('#ps').onchange = async (e) => { await savePrefs({ transactions: { ...prefs().transactions, page_size: Number(e.target.value) } }); st.page = 1; load(); };
+  $('#colsBtn').onclick = () => openColumns(load);
+  await load();
+};
+
+function openColumns(reload) {
+  let cols = [...prefs().transactions.columns];
+  const all = () => [...cols, ...Object.keys(COLS).filter((c) => !cols.includes(c))];
+  const render = () => { $('#cc').innerHTML = all().map((c) => { const on = cols.includes(c), i = cols.indexOf(c);
+    return `<div class="wl ${on ? '' : 'off'}"><span class="grip">${icon('grip')}</span><span class="grow">${COLS[c].label}</span>
+      ${on ? `<button class="btn ghost icon sm" data-up="${i}" ${i === 0 ? 'disabled' : ''}>${icon('chevUp', 'sm')}</button><button class="btn ghost icon sm" data-down="${i}" ${i === cols.length - 1 ? 'disabled' : ''}>${icon('chevDown', 'sm')}</button>` : ''}
+      <label class="switch"><input type="checkbox" data-col="${c}" ${on ? 'checked' : ''}><span></span></label></div>`; }).join(''); };
+  openSheet('Table columns', `<p class="help" style="margin:0 0 12px">Choose which columns show and their order. Saved to your account.</p><div id="cc"></div>`,
+    `<button class="btn ghost" id="colReset">Reset</button><div class="grow"></div><button class="btn" data-close>Cancel</button><button class="btn primary" id="colSave">Apply</button>`);
+  render();
+  $('#sheet').onclick = (e) => {
+    const up = e.target.closest('[data-up]'), down = e.target.closest('[data-down]');
+    if (up) { const i = +up.dataset.up; [cols[i - 1], cols[i]] = [cols[i], cols[i - 1]]; render(); }
+    if (down) { const i = +down.dataset.down; [cols[i + 1], cols[i]] = [cols[i], cols[i + 1]]; render(); }
+  };
+  $('#sheet').onchange = (e) => { const c = e.target.dataset.col; if (!c) return; if (e.target.checked) cols.push(c); else if (cols.length > 2) cols = cols.filter((x) => x !== c); else { e.target.checked = true; toast('Keep at least 2 columns', true); } render(); };
+  $('#colReset').onclick = () => { cols = [...DEFAULT_PREFS.transactions.columns]; render(); };
+  $('#colSave').onclick = async () => { try { await savePrefs({ transactions: { ...prefs().transactions, columns: cols } }); closeOverlays(); $('#sheet').onclick = $('#sheet').onchange = null; reload(); } catch (e) { quiet(e); } };
+}
+
+/* =========================================================================
+   Customers
+   ========================================================================= */
+routes.customers = async () => {
+  $('#view').innerHTML = pageHead('Customers', 'Users and the wallets they pay from') +
+    `<div class="card flush"><div class="row" style="padding:12px 16px;border-bottom:1px solid var(--border)"><div class="search grow" style="max-width:420px"><span>${icon('search')}</span><input class="input" id="q" placeholder="User ID or wallet address"></div></div><div id="list"></div></div>`;
+  const load = async () => {
+    const r = await api('/customers?' + new URLSearchParams($('#q').value.trim() ? { q: $('#q').value.trim() } : {}));
+    $('#list').innerHTML = r.data.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>User ID</th><th class="r">Wallets</th><th class="r">Volume</th><th class="r">Payments</th><th class="r">Open</th><th>Last payment</th><th></th></tr></thead><tbody>
+      ${r.data.map((c) => `<tr class="click" data-user="${esc(c.user_id)}"><td class="mono">${esc(c.user_id)}</td><td class="r num">${c.wallets || '<span class="t4">0</span>'}</td>
+        <td class="r"><span class="amt">${num(c.volume)}</span><span class="unit">USDT</span></td><td class="r num">${c.payments}</td><td class="r num">${c.open ? `<span style="color:var(--info)">${c.open}</span>` : '<span class="t4">0</span>'}</td><td class="t2">${ago(c.last_payment_at)}</td><td class="r t3">${icon('chevR', 'sm')}</td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="empty"><b>No customers yet</b>Users appear once your backend registers a wallet for them (<span class="mono">POST /v1/users/{user_id}/wallets</span>).</div>`;
+    $$('tr[data-user]').forEach((tr) => (tr.onclick = () => showCustomer(tr.dataset.user)));
+  };
+  $('#q').onkeydown = (e) => { if (e.key === 'Enter') load(); };
+  await load();
+};
+
+async function showCustomer(userId) {
+  const [w, tx] = await Promise.all([api(`/customers/${encodeURIComponent(userId)}/wallets`), api(`/transactions?q=${encodeURIComponent(userId)}&limit=10`)]);
+  openSheet(`<span class="mono">${esc(userId)}</span>`, `
+    <div class="row" style="margin-bottom:10px"><span class="label">Registered wallets</span><div class="grow"></div><button class="btn sm" id="addW">${icon('plus', 'sm')}Add wallet</button></div>
+    <p class="help" style="margin:0 0 12px">Payments from these wallets are matched to this user. Only payments sent after a wallet was added count.</p>
+    ${w.data.length ? `<div class="card flush" style="margin-bottom:8px"><table class="tbl compact"><tbody>${w.data.map((x) => `<tr><td><div class="mono">${esc(x.address)}</div><div class="t3" style="font-size:12px">${esc(x.label || '')}${x.label ? ' · ' : ''}added ${dt(x.registered_at)} · via ${esc(x.source)}</div></td>
+      <td class="r"><button class="btn danger sm" data-rm="${esc(x.address)}">Remove</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty" style="padding:24px">No wallets registered.</div>'}
+    ${w.removed.length ? `<details style="margin:8px 0 0"><summary class="t3" style="cursor:pointer;font-size:12px">${w.removed.length} removed</summary>${w.removed.map((x) => `<div class="mono t3" style="font-size:12px;margin-top:6px">${esc(x.address)} · removed ${dt(x.removed_at)}</div>`).join('')}</details>` : ''}
+    <div class="label" style="margin:28px 0 10px">Recent payments</div>
+    <div class="card flush" id="cTx">${txTable(tx.data, ['received', 'amount', 'status', 'matched_by'], 'compact', 'No payments yet.')}</div>`);
+  bindTx($('#cTx'));
+  $('#addW').onclick = () => {
+    openDialog('Add wallet', `Register a TRON wallet that <span class="mono">${esc(userId)}</span> pays from.`,
+      `<form id="wF"><div class="field"><label>Wallet address</label><input class="input mono" name="address" required minlength="34" maxlength="34" placeholder="T…"></div><div class="field" style="margin:0"><label>Label (optional)</label><input class="input" name="label" placeholder="e.g. TronLink"></div></form>`,
+      `<button class="btn" data-close>Cancel</button><button class="btn primary" form="wF">Add wallet</button>`);
+    $('#wF').onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target);
+      try { closeOverlays(); const totp = await askTotp('Confirm new wallet'); await api(`/customers/${encodeURIComponent(userId)}/wallets`, { method: 'POST', body: { address: String(f.get('address')).trim(), label: f.get('label') || undefined, totp } }); toast('Wallet added'); showCustomer(userId); } catch (err) { quiet(err); } };
+  };
+  $$('[data-rm]').forEach((b) => (b.onclick = async () => {
+    try { await api(`/customers/${encodeURIComponent(userId)}/wallets/${b.dataset.rm}`, { method: 'DELETE' }); toast('Wallet removed'); showCustomer(userId); } catch (e) { quiet(e); }
+  }));
+}
+
+/* =========================================================================
+   Receiving wallet
+   ========================================================================= */
+routes.receiving = async () => {
+  const w = await api('/receiving');
+  $('#view').innerHTML = pageHead('Receiving wallet', 'Your own TRON wallet. Users pay straight into it — Net Crypto never holds your funds or keys.') +
+    (w.pending ? `<div class="alert warn" style="margin-bottom:12px">${icon('alert')}<div class="grow">Wallet change scheduled. From <b>${esc(new Date(w.pending.effective_at).toLocaleString())}</b>, users will be shown <span class="mono">${esc(w.pending.address)}</span>. If you didn't request this, cancel it now.</div><button class="btn danger sm" id="cancel">Cancel change</button></div>` : '') +
+    `<div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-bottom:12px">
+      <div class="card"><div class="card-h"><h2>Active wallet</h2><span class="sub">· USDT on TRON (TRC20)</span></div><div class="card-b">
+        ${w.address ? `<div class="row" style="align-items:flex-start;gap:20px"><img src="/dash/api/receiving/qr.png?t=${Date.now()}" width="132" height="132" alt="QR code" style="border-radius:8px;background:#fff;padding:4px;flex:none">
+          <div class="grow"><div class="addr" style="margin-bottom:12px">${esc(w.address)}</div><div class="row"><button class="btn sm" data-copy="${esc(w.address)}">${icon('copy', 'sm')}Copy</button><a class="btn sm" href="${scanAddr(w.address)}" target="_blank" rel="noopener">${icon('ext', 'sm')}Tronscan</a></div>
+          <p class="help" style="margin:16px 0 0">This is the address and QR your users see. Payments are recognised by the sender's registered wallet or by the TxID they paste.</p></div></div>`
+          : `<div class="empty" style="padding:24px 0;text-align:left"><b>No receiving wallet yet</b>Add the TRON wallet you want to receive payments in.</div>`}
+      </div></div>
+      <div class="card"><div class="card-h"><h2>${w.address ? 'Change wallet' : 'Set wallet'}</h2></div><div class="card-b">
+        <form id="wf"><div class="field"><label>TRON address</label><input class="input mono" name="address" required minlength="34" maxlength="34" placeholder="T…"></div>
+        <div class="field"><label>Confirm address</label><input class="input mono" name="confirm" required minlength="34" maxlength="34" placeholder="T…"></div>
+        <div class="row" style="justify-content:space-between"><span class="help">${w.address ? `Takes effect after ${w.delay_hours} h · requires 2FA` : 'Takes effect immediately · requires 2FA'}</span><button class="btn primary">Save wallet</button></form></div>
+        <p class="help" style="margin:16px 0 0">Use a wallet you control. The old wallet stays watched for 30 days after a change, so late payments are still recognised.</p>
+      </div></div>
+    </div>
+    <div class="card flush"><div class="card-h"><h2>Wallet history</h2></div><div class="card-b">
+      ${w.history.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Address</th><th>Active from</th><th>Until</th><th class="r">Payments</th><th class="r">Received</th></tr></thead><tbody>
+      ${w.history.map((h) => `<tr><td class="mono">${esc(h.address)}</td><td class="t2">${dt(h.active_from)}</td><td>${h.active_to ? `<span class="t3">${dt(h.active_to)}</span>` : badge('active')}</td><td class="r num">${h.payments}</td><td class="r"><span class="amt">${num(h.received)}</span><span class="unit">USDT</span></td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="empty"><b>No wallet yet</b></div>`}</div></div>`;
+  if ($('#cancel')) $('#cancel').onclick = async () => { try { await api('/receiving/cancel', { method: 'POST' }); toast('Wallet change cancelled'); route(); } catch (e) { quiet(e); } };
+  $('#wf').onsubmit = async (e) => {
+    e.preventDefault(); const f = new FormData(e.target);
+    if (f.get('address').trim() !== f.get('confirm').trim()) return toast('Addresses do not match', true);
+    try { const totp = await askTotp('Confirm wallet', true); const r = await api('/receiving', { method: 'POST', body: { address: f.get('address').trim(), totp } });
+      toast(r.immediate ? 'Receiving wallet set' : `Change scheduled — effective in ${w.delay_hours} h`); S.me = await api('/me'); route(); } catch (err) { quiet(err); }
+  };
+};
+
+/* =========================================================================
+   Rules & limits
+   ========================================================================= */
+routes.rules = async () => {
+  const L = await api('/rules');
+  const get = (scope, period) => L.limits.find((l) => l.scope === scope && l.period === period) || {};
+  const cell = (scope, period, k) => `<input class="input mono" data-scope="${scope}" data-period="${period}" data-k="${k}" placeholder="No limit" value="${esc(get(scope, period)[k] ?? '')}" inputmode="decimal">`;
+  $('#view').innerHTML = pageHead('Rules & limits', 'How payments are matched and credited', `<button class="btn primary" id="save">Save changes</button>`) +
+    `<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:12px">
+      <div class="card"><div class="card-h"><h2>Crediting</h2></div><div class="card-b">
+        <label class="row" style="justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;cursor:pointer"><div><div style="font-weight:500">Credit automatically from registered wallets</div>
+          <div class="help">Off: a payment waits until the user pastes the TxID (<span style="color:var(--info)">Awaiting TxID</span>). On: credited as soon as it confirms; the TxID is optional.</div></div>
+          <span class="switch"><input type="checkbox" id="auto" ${L.auto_credit ? 'checked' : ''}><span></span></span></label>
+        <div class="field" style="margin:0"><label>Max wallets per user</label><input class="input mono" id="maxw" type="number" min="1" max="20" value="${esc(L.max_wallets_per_user)}" style="width:120px"><span class="help">Limits how many sending wallets one user can register.</span></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h2>Amounts</h2></div><div class="card-b">
+        <div class="field"><label>Minimum deposit</label><div class="row"><input class="input mono" id="min" value="${esc(L.min_deposit)}"><span class="t3">USDT</span></div><span class="help">Below this: not credited. Floor is 10.</span></div>
+        <div class="field" style="margin:0"><label>Max per transaction</label><div class="row"><input class="input mono" id="maxtx" placeholder="No limit" value="${esc(L.max_per_transaction ?? '')}"><span class="t3">USDT</span></div><span class="help">A single larger payment is blocked until you release it.</span></div>
+      </div></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Volume and frequency</h2><span class="sub">· calendar periods in UTC · empty = no limit</span></div><div class="card-b">
+      <div class="limits">
+        <div></div><div class="grp">Whole account</div><div class="grp">Per customer</div>
+        <div class="h">Period</div><div class="h">Max amount · USDT</div><div class="h">Max payments</div><div class="h">Max amount · USDT</div><div class="h">Max payments</div>
+        ${['hour', 'day', 'month'].map((p) => `<div style="font-weight:500">${({ hour: 'Hourly', day: 'Daily', month: 'Monthly' })[p]}</div>${cell('merchant', p, 'max_amount')}${cell('merchant', p, 'max_count')}${cell('customer', p, 'max_amount')}${cell('customer', p, 'max_count')}`).join('')}
+      </div>
+      <p class="help" style="margin:16px 0 0">Payments over a limit are marked <span style="color:var(--violet)">blocked</span> and held until you release them. "Max payments" is the frequency limit.</p>
+    </div></div>`;
+  $('#save').onclick = async () => {
+    const limits = [];
+    for (const scope of ['merchant', 'customer']) for (const period of ['hour', 'day', 'month']) {
+      const a = $(`[data-scope="${scope}"][data-period="${period}"][data-k="max_amount"]`).value.trim(), c = $(`[data-scope="${scope}"][data-period="${period}"][data-k="max_count"]`).value.trim();
+      limits.push({ scope, period, max_amount: a || null, max_count: c ? Number(c) : null });
+    }
+    try { await api('/rules', { method: 'PUT', body: { min_deposit: $('#min').value.trim(), max_per_transaction: $('#maxtx').value.trim() || null, auto_credit: $('#auto').checked, max_wallets_per_user: Number($('#maxw').value), limits } });
+      toast('Rules saved'); S.me = await api('/me'); } catch (e) { quiet(e); }
+  };
+};
+
+/* =========================================================================
+   API keys
+   ========================================================================= */
+routes['api-keys'] = async () => {
+  const r = await api('/api-keys'); const base = location.origin;
+  $('#view').innerHTML = pageHead('API keys', 'Connect your backend to Net Crypto', `<button class="btn primary" id="new">${icon('plus')}Create key</button>`) +
+    `<div class="card flush" style="margin-bottom:12px"><div class="card-b">${r.data.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Key</th><th>Status</th><th>Created</th><th>Last used</th><th></th></tr></thead><tbody>
+      ${r.data.map((k) => `<tr><td style="font-weight:500">${esc(k.name)}</td><td class="mono t2">${esc(k.prefix)}••••</td><td>${badge(k.revoked_at ? 'revoked' : 'active')}</td><td class="t3">${dt(k.created_at)}</td><td class="t2">${ago(k.last_used_at)}</td>
+        <td class="r">${k.revoked_at ? '' : `<button class="btn danger sm" data-revoke="${k.id}">Revoke</button>`}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty"><b>No API keys</b>Create one to start accepting USDT.</div>`}</div></div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><div class="card-h"><h2>1 · Register the user's wallet</h2><span class="sub">· once, before they pay</span></div><div class="card-b"><pre class="code"><span class="c"># the wallet they will pay FROM</span>
+curl -X POST ${esc(base)}/v1/users/u_10492/wallets \\
+  -H <span class="s">"Authorization: Bearer nc_live_…"</span> \\
+  -H <span class="s">"Content-Type: application/json"</span> \\
+  -d <span class="s">'{"address":"T…"}'</span></pre></div></div>
+      <div class="card"><div class="card-h"><h2>2 · Show where to pay</h2><span class="sub">· same address and QR for every user</span></div><div class="card-b"><pre class="code">curl ${esc(base)}/v1/deposit-address \\
+  -H <span class="s">"Authorization: Bearer nc_live_…"</span>
+
+<span class="c"># address + qr_png_url + message</span>
+<span class="c"># same address for every user</span></pre></div></div>
+      <div class="card"><div class="card-h"><h2>3 · User pastes the TxID</h2><span class="sub">· verified on-chain, then credited</span></div><div class="card-b"><pre class="code">curl -X POST ${esc(base)}/v1/claims \\
+  -H <span class="s">"Authorization: Bearer nc_live_…"</span> \\
+  -d <span class="s">'{"user_id":"u_10492",
+       "tx_hash":"a1b2…"}'</span>
+
+<span class="c"># result: processed | not_confirmed</span>
+<span class="c">#   | under_review | rejected</span></pre></div></div>
+    </div>`;
+  $('#new').onclick = () => {
+    openDialog('Create API key', 'Give it a name you\'ll recognize.', `<form id="kf"><input class="input" name="name" required minlength="2" placeholder="Production backend"></form>`, `<button class="btn" data-close>Cancel</button><button class="btn primary" form="kf">Create</button>`);
+    $('#kf').onsubmit = async (e) => {
+      e.preventDefault(); const name = new FormData(e.target).get('name');
+      try { closeOverlays(); const totp = await askTotp('Confirm new key'); const k = await api('/api-keys', { method: 'POST', body: { name, totp } }); S.me.api_keys++;
+        openDialog('Copy your API key', 'For security it won\'t be shown again.', `<pre class="code" style="white-space:pre-wrap;word-break:break-all">${esc(k.key)}</pre>`, `<button class="btn" data-copy="${esc(k.key)}">${icon('copy')}Copy</button><button class="btn primary" id="done">Done</button>`);
+        $('#done').onclick = () => { closeOverlays(); route(); };
+      } catch (err) { quiet(err); }
+    };
+  };
+  $$('[data-revoke]').forEach((b) => (b.onclick = () => {
+    openDialog('Revoke this key?', 'Systems using it stop working immediately. This can\'t be undone.', '', `<button class="btn" data-close>Cancel</button><button class="btn danger" id="yes">Revoke key</button>`);
+    $('#yes').onclick = async () => { try { await api('/api-keys/' + b.dataset.revoke, { method: 'DELETE' }); closeOverlays(); toast('Key revoked'); route(); } catch (e) { quiet(e); } };
+  }));
+};
+
+/* =========================================================================
+   Callbacks
+   ========================================================================= */
+routes.webhooks = async () => {
+  const w = await api('/webhook');
+  $('#view').innerHTML = pageHead('Callbacks', 'We POST every payment update to your server, signed with your secret') +
+    `<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:12px">
+      <div class="card"><div class="card-h"><h2>Endpoint</h2></div><div class="card-b">
+        <div class="field"><label>Callback URL</label><input class="input mono" id="url" placeholder="https://api.yourapp.com/netcrypto/callback" value="${esc(w.url || '')}"><span class="help">Public HTTPS only.</span></div>
+        <div class="row" style="margin-bottom:20px"><button class="btn primary" id="save">Save</button><button class="btn" id="test" ${w.url ? '' : 'disabled'}>Send test event</button><span id="testRes" class="help"></span></div>
+        <div class="field" style="margin:0"><label>Signing secret</label><div class="row"><input class="input mono grow" id="sec" readonly value="${esc(w.secret_hint)}"><button class="btn" id="reveal">Reveal</button><button class="btn danger" id="rotate">Rotate</button></div></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h2>Verify the signature</h2><span class="sub">· Node.js</span></div><div class="card-b"><pre class="code"><span class="k">const</span> ts  = req.headers[<span class="s">'x-netcrypto-timestamp'</span>];
+<span class="k">const</span> sig = req.headers[<span class="s">'x-netcrypto-signature'</span>];
+<span class="k">const</span> expected = <span class="s">'v1='</span> + crypto
+  .createHmac(<span class="s">'sha256'</span>, SECRET)
+  .update(\`\${ts}.\${rawBody}\`)   <span class="c">// raw body</span>
+  .digest(<span class="s">'hex'</span>);
+
+<span class="c">// 1. timingSafeEqual(expected, sig) and ts within 5 min</span>
+<span class="c">// 2. credit once per transaction_id, only if status = 'success'</span>
+<span class="c">// 3. reply 2xx — anything else is retried</span></pre></div></div>
+    </div>
+    <div class="card flush"><div class="card-h"><h2>Recent deliveries</h2></div><div class="card-b">
+      ${w.deliveries.length ? `<div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Time</th><th>Transaction</th><th>Payment</th><th>Delivery</th><th class="r">Attempts</th><th class="r">HTTP</th><th>Error</th></tr></thead><tbody>
+      ${w.deliveries.map((d) => `<tr class="${d.transaction_id ? 'click' : ''}" ${d.transaction_id ? `data-tx="${esc(d.transaction_id)}"` : ''}><td class="t2">${ago(d.created_at)}</td><td class="mono t3">${esc(short(d.transaction_id, 10, 4))}</td><td>${d.txn_status ? badge(d.txn_status) : ''}</td><td>${badge(d.status)}</td><td class="r num">${d.attempts}</td><td class="r mono">${esc(d.last_status_code ?? '—')}</td><td class="t3 trunc" style="max-width:260px">${esc(d.last_error || '')}</td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="empty"><b>No callbacks yet</b>They appear here as payments arrive.</div>`}</div></div>`;
+  bindTx($('#view'));
+  $('#save').onclick = async () => { try { await api('/webhook', { method: 'PUT', body: { url: $('#url').value.trim() || null } }); S.me.webhook_configured = !!$('#url').value.trim(); toast('Callback URL saved'); route(); } catch (e) { quiet(e); } };
+  $('#test').onclick = async () => { $('#testRes').textContent = 'Sending…'; try { const r = await api('/webhook/test', { method: 'POST' }); $('#testRes').innerHTML = r.ok ? `<span class="pos">${r.status} OK · ${r.ms} ms</span>` : `<span class="neg">${esc(r.error)}</span>`; } catch (e) { $('#testRes').textContent = ''; quiet(e); } };
+  $('#reveal').onclick = async () => { try { const totp = await askTotp('Reveal secret'); const r = await api('/webhook/reveal-secret', { method: 'POST', body: { totp } }); $('#sec').value = r.secret; } catch (e) { quiet(e); } };
+  $('#rotate').onclick = () => {
+    openDialog('Rotate signing secret?', 'New callbacks are signed with the new secret immediately. Update your server at the same time.', '', `<button class="btn" data-close>Cancel</button><button class="btn danger" id="yes">Rotate secret</button>`);
+    $('#yes').onclick = async () => { try { closeOverlays(); const totp = await askTotp('Confirm rotation'); const r = await api('/webhook/rotate-secret', { method: 'POST', body: { totp } }); $('#sec').value = r.secret; toast('Secret rotated'); } catch (e) { quiet(e); } };
+  };
+};
+
+/* =========================================================================
+   Settings
+   ========================================================================= */
+routes.settings = async () => {
+  const me = S.me; const audit = await api('/audit');
+  $('#view').innerHTML = pageHead('Settings', 'Account and security') +
+    `<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px">
+      <div class="card"><div class="card-h"><h2>Account</h2></div><div class="card-b"><dl class="kv" style="grid-template-columns:96px 1fr">
+        <dt>Merchant</dt><dd>${esc(me.merchant.name)}</dd><dt>Merchant ID</dt><dd class="mono row">${esc(me.merchant.id)}<button class="btn ghost icon sm" data-copy="${esc(me.merchant.id)}">${icon('copy', 'sm')}</button></dd>
+        <dt>Login</dt><dd>${esc(me.user.email)}</dd><dt>Status</dt><dd>${badge(me.merchant.status)}</dd></dl></div></div>
+      <div class="card"><div class="card-h"><h2>Two-factor authentication</h2><div class="grow"></div>${me.user.totp_enabled ? badge('active') : ''}</div><div class="card-b" id="tfa">
+        ${me.user.totp_enabled ? `<p class="t2" style="margin:0">You'll be asked for a code when signing in and for sensitive actions.</p>`
+          : `<p class="t2" style="margin:0 0 16px">Required before you can set a receiving wallet. Works with any authenticator app.</p><button class="btn primary" id="tfaStart">${icon('shield')}Set up 2FA</button>`}</div></div>
+      <div class="card"><div class="card-h"><h2>Password</h2></div><div class="card-b"><form id="pw">
+        <div class="field"><input class="input" name="current" type="password" placeholder="Current password" required autocomplete="current-password"></div>
+        <div class="field"><input class="input" name="next" type="password" placeholder="New password · 12+ characters" required minlength="12" autocomplete="new-password"></div>
+        <button class="btn">Update password</button></form></div></div>
+    </div>
+    <div class="card flush"><div class="card-h"><h2>Activity log</h2></div><div class="card-b"><div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Time</th><th>By</th><th>Action</th><th>Target</th><th>IP</th></tr></thead><tbody>
+      ${audit.data.map((a) => `<tr><td class="t2">${dt(a.created_at)}</td><td>${esc(a.actor_type === 'ops' ? 'Net Crypto' : a.actor)}</td><td class="mono">${esc(a.action)}</td><td class="mono t3">${esc(short(a.target || '', 10, 4))}</td><td class="mono t3">${esc(a.ip || '')}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+  $('#pw').onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target); try { await api('/password', { method: 'POST', body: { current: f.get('current'), next: f.get('next') } }); toast('Password updated'); e.target.reset(); } catch (err) { quiet(err); } };
+  const st = $('#tfaStart');
+  if (st) st.onclick = async () => {
+    try { const s = await api('/2fa/setup', { method: 'POST' });
+      $('#tfa').innerHTML = `<div class="row" style="align-items:flex-start;gap:16px"><img src="${esc(s.qr)}" width="112" height="112" alt="2FA QR code" style="border-radius:8px;background:#fff;padding:4px;flex:none"><div class="grow"><p class="help" style="margin:0 0 6px">Scan, or enter this key:</p><div class="mono" style="word-break:break-all">${esc(s.secret)}</div></div></div>
+        <form id="tfaF" class="row" style="margin-top:16px"><input class="input mono grow" name="code" placeholder="6-digit code" maxlength="6" inputmode="numeric" required><button class="btn primary">Enable</button></form>`;
+      $('#tfaF').onsubmit = async (e) => { e.preventDefault(); try { await api('/2fa/enable', { method: 'POST', body: { code: new FormData(e.target).get('code') } }); toast('Two-factor authentication is on'); S.me = await api('/me'); route(); } catch (err) { quiet(err); } };
+    } catch (e) { quiet(e); }
+  };
+};
+
+boot();
+</script>
+</body>
+</html>

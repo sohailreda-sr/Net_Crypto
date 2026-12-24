@@ -1,0 +1,47 @@
+# Net Crypto — non-custodial USDT (TRC20) gateway + merchant dashboard
+# No keys, no signer, no sweeps: users pay straight into each merchant's own wallet.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gateway
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gateway -d gateway"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    command: ["node", "dist/bin/migrate.js"]
+    env_file: .env
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: "no"
+
+  api:            # merchant API (/v1), dashboard (/), ops console (/ops)
+    build: .
+    command: ["node", "dist/bin/api.js"]
+    env_file: .env
+    ports: ["${API_PORT:-8080}:8080"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+  watcher:        # watches each merchant's receiving wallet for incoming USDT
+    build: .
+    command: ["node", "dist/bin/watcher.js"]
+    env_file: .env
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+  dispatcher:     # signed callbacks to merchants, with retries
+    build: .
+    command: ["node", "dist/bin/dispatcher.js"]
+    env_file: .env
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}
